@@ -21,7 +21,7 @@ Clone the repo and start your client in that checkout. Both clients discover the
 | **Codex** | `$tiny-factory Estimate a CSV export work order` | [`.agents/skills/tiny-factory`](.agents/skills/tiny-factory/SKILL.md) |
 | **Claude Code** | `/tiny-factory Estimate a CSV export work order` | [`.claude/skills/tiny-factory`](.claude/skills/tiny-factory/SKILL.md) |
 
-Select **Tiny Factory** in the Codex skill picker or use the input above in the CLI or IDE extension. In Claude Code, start with the slash command. Give the lead the project paths it needs and review its team, estimate, and retry allowance before dispatch.
+Select **Tiny Factory** in the Codex skill picker or use the input above in the CLI or IDE extension. In Claude Code, start with the slash command. Give the lead the project paths it needs and review its team and advisory usage estimate before dispatch.
 
 <details>
 <summary>Use the skill in other projects</summary>

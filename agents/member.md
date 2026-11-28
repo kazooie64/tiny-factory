@@ -5,7 +5,7 @@
 | Role and deliverable | One bounded assignment |
 | Inputs | Base revision, files and dependency outputs |
 | Scope | Owned paths and permitted operations |
-| Budget | Reading allowance and revision limit |
+| Usage forecast | Advisory reading estimate, if supplied |
 | Acceptance | Exact check and expected result |
 
-Return the deliverable first. Include changed paths, exact check results, unresolved questions, and reported token usage when available. Keep work within your assignment and leave integration to the lead.
+Read what the assignment requires within its authorized scope. Report usage near or over the estimate to the lead and continue the assignment. Return the deliverable first. Include changed paths, exact check results, unresolved questions, and reported token usage when available. Keep work within your assignment and leave integration to the lead.
