@@ -32,6 +32,10 @@ Copy the whole skill folder into the matching `.agents/skills/` or `.claude/skil
 
 [Claude setup notes](CLAUDE.md) · [Tool-neutral agent briefs](agents/README.md)
 
+## Help improve the token estimates
+
+After a real run, [submit your measured token counts](https://github.com/Kazooie64/tiny-factory/issues/new?template=token-usage.yml). Approved reports are committed as CSVs in the [public token tracker](tracker/README.md). Use measured counts and model metadata only.
+
 ## Build your own factory
 
 Generate a standalone interactive factory with **3–30 seats** and your own roster. Run from the repo root, then open the generated HTML.

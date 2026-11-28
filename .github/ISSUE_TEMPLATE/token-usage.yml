@@ -1,0 +1,107 @@
+name: Report measured token usage
+description: Submit one real model call or one reported CLI turn for the public token tracker.
+title: "[Token usage]: "
+labels: ["token-usage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit counts from actual usage. The issue and accepted CSV are public. Share only model metadata and numeric counts. Keep prompts, logs, paths, customer data, and credentials out of the issue.
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Runtime
+      options:
+        - codex
+        - claude-code
+        - openai-api
+        - anthropic-api
+        - other
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model ID
+      description: Use the exact ID shown by the runtime, for example gpt-6.2-sol. Use the model alias if that is all it reports.
+    validations:
+      required: true
+  - type: dropdown
+    id: effort
+    attributes:
+      label: Reasoning effort
+      options:
+        - unknown
+        - none
+        - minimal
+        - low
+        - medium
+        - high
+        - xhigh
+        - max
+        - ultra
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Measurement scope
+      options:
+        - api-request
+        - reported-turn
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Factory role
+      options:
+        - solo
+        - lead-plan
+        - lead-review
+        - lead-other
+        - worker
+        - worker-retry
+    validations:
+      required: true
+  - type: input
+    id: reading
+    attributes:
+      label: Planned reading tokens
+      description: Optional numeric allowance used for this seat, such as 60000.
+  - type: input
+    id: input
+    attributes:
+      label: Total input tokens
+      description: Include cached reads and writes in the total. If the runtime reports separate, nonoverlapping categories, add them first.
+    validations:
+      required: true
+  - type: input
+    id: output
+    attributes:
+      label: Total output tokens
+      description: Include reasoning tokens when the runtime bills or reports them as part of output. Enter whole numbers, without separators.
+    validations:
+      required: true
+  - type: input
+    id: cache_read
+    attributes:
+      label: Cache read tokens
+      description: Optional subset of total input. Leave blank if unknown.
+  - type: input
+    id: cache_write
+    attributes:
+      label: Cache write tokens
+      description: Optional subset of total input. Leave blank if unknown.
+  - type: input
+    id: reasoning
+    attributes:
+      label: Reasoning tokens
+      description: Optional subset of total output. Leave blank if unknown.
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Public data confirmation
+      options:
+        - label: These are measured counts and I agree to include them in the public tracker.
+          required: true
