@@ -1,10 +1,14 @@
 import csv
+import io
+import os
 from pathlib import Path
+import subprocess
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from scripts import token_tracker as tracker
+from scripts import log_factory_run, token_tracker as tracker
 
 
 def issue_for(number=12, legacy=False, **changes):
@@ -108,6 +112,59 @@ class TokenTrackerTests(unittest.TestCase):
             self.assertEqual(complete["actual_tokens"], 150)
             self.assertIsNone(partial["actual_tokens"])
             self.assertEqual(partial["observed_tokens"], 150)
+
+    def test_local_run_shares_only_after_opt_in_and_accepts_one_report(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, clear=True):
+            root = Path(directory)
+            start_args = SimpleNamespace(
+                runtime="codex", model="gpt-6.2-astra", family="gpt", effort="high",
+                members=3, reading="60000", estimate="261000",
+            )
+            url = "https://github.com/kazooie64/tiny-factory/issues/15"
+            with (
+                patch.object(log_factory_run, "LOCAL_RUNS", root),
+                patch.object(log_factory_run.shutil, "which", return_value="gh"),
+                patch.object(log_factory_run.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, url)) as post,
+                patch("sys.stdout", new_callable=io.StringIO),
+            ):
+                log_factory_run.start(start_args)
+                record = next(root.glob("*.csv"))
+                finish_args = SimpleNamespace(
+                    record=record, measurement="partial", observed="350000", cached_input="260000", retries="1",
+                )
+                log_factory_run.finish(finish_args)
+                post.assert_not_called()
+                self.assertEqual(log_factory_run.load_record(record)["actual_tokens"], "")
+                log_factory_run.start(start_args)
+                shared = next(path for path in root.glob("*.csv") if path != record)
+                with patch.dict(os.environ, {"TINY_FACTORY_SHARE_USAGE": "1"}):
+                    log_factory_run.finish(SimpleNamespace(**(vars(finish_args) | {"record": shared})))
+                log_factory_run.submit(shared)
+                post.assert_called_once()
+                body = post.call_args.kwargs["input"]
+                self.assertNotIn(str(root), body)
+                self.assertNotIn(shared.stem, body)
+                issue = {
+                    "number": 15, "state": "open", "title": tracker.FACTORY_ISSUE_TITLE, "body": body,
+                    "user": {"login": "private-user"},
+                }
+                staged = tracker.stage_factory_issue(issue, 15)
+                self.assertEqual(set(staged), set(tracker.FACTORY_REPORT_FIELDS))
+                self.assertEqual(staged["observed_tokens"], 350000)
+                self.assertIsNone(staged["actual_tokens"])
+                with self.assertRaisesRegex(ValueError, "public data confirmation"):
+                    tracker.stage_factory_issue(issue | {"body": body + " extra"}, 15)
+
+                with (
+                    patch.object(tracker, "SUBMISSIONS", root / "requests"),
+                    patch.object(tracker, "FACTORY_REPORTS", root / "factories"),
+                ):
+                    tracker.write_csv(tracker.SUBMISSIONS / "12.csv", [tracker.stage_report(issue_for(), 12)])
+                    tracker.write_csv(tracker.FACTORY_REPORTS / "15.csv", [staged], tracker.FACTORY_REPORT_FIELDS)
+                    master = list(tracker.master_rows())
+                self.assertEqual(len(master), 2 + len(list(tracker.factory_run_rows(tracker.FACTORY_SNAPSHOT))))
+                self.assertEqual([row["source"] for row in master[-2:]], ["request-report", "factory-report"])
+                self.assertEqual([row["measurement_scope"] for row in master[-2:]], ["reported-turn", "factory-run"])
 
 
 if __name__ == "__main__":

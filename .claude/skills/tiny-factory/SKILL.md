@@ -22,6 +22,8 @@ Token selections and derived cost estimates are advisory. When reported usage in
 
 ## Run and review
 
+Record each approved execution with the [automatic tracker instructions](../../../tracker/README.md#record-a-run-from-the-skill), from opening the local CSV before dispatch to saving measured usage when the run ends. Reuse the same record for retries. For a copied skill, read `tracker/README.md` in the checkout given by `TINY_FACTORY_TRACKER_ROOT`. Sharing is opt-in. If logging is unavailable, report it and continue the work.
+
 1. Brief each worker with its output, inputs or base revision, read and write scope, acceptance checks, and return format. Use disjoint file ownership or isolated worktrees for writers. Ask workers to return their own evidence and usage where available. Keep independent work within available concurrency, and pass accepted outputs to dependent workers.
 2. Review each result against its acceptance checks. For a failure, send only the responsible worker the failing evidence and the exact check to pass. Count every attempt. After three unsuccessful attempts on an assignment, bring the user the failing check and the decision needed.
 3. Bring scope changes or unresolved evidence to the user. Integrate accepted work within the approved scope and run the combined checks. Report the deliverable, each seat's role and status, and reported usage alongside the estimate.

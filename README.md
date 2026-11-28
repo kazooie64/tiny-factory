@@ -34,7 +34,7 @@ Copy the whole skill folder into the matching `.agents/skills/` or `.claude/skil
 
 ## Help improve the token estimates
 
-After a real run, [submit your measured token counts](https://github.com/Kazooie64/tiny-factory/issues/new?template=token-usage.yml). Approved reports are committed as CSVs in the [public token tracker](tracker/README.md). Use measured counts and model metadata only.
+The skills record real runs locally and can automatically queue measured usage for review if you opt in. Approved reports update the [master token CSV](tracker/master-token-usage.csv). For an individual request, [submit your measured token counts](https://github.com/Kazooie64/tiny-factory/issues/new?template=token-usage.yml). [Tracker setup](tracker/README.md#record-a-run-from-the-skill)
 
 ## Build your own factory
 

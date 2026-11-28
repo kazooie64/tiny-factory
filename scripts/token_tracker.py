@@ -9,6 +9,10 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 SUBMISSIONS = ROOT / "tracker/submissions"
+FACTORY_SNAPSHOT = ROOT / "tracker/factory-runs.csv"
+FACTORY_REPORTS = ROOT / "tracker/factory-submissions"
+FACTORY_ISSUE_TITLE = "[Factory token usage]"
+FACTORY_MARKER = "<!-- tiny-factory-run:v1 -->"
 OPTIONS = {
     "Runtime": ("codex", "claude-code", "openai-api", "anthropic-api", "other"),
     "Reasoning effort": ("unknown", "none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"),
@@ -36,6 +40,15 @@ RUN_COUNTS = [
     "actual_tokens", "observed_tokens", "cached_input_tokens", "retries",
 ]
 RUN_FIELDS = ["lead_model_family", "lead_model", "lead_effort", "measurement_status", *RUN_COUNTS]
+FACTORY_FIELDS = ["runtime", *RUN_FIELDS]
+FACTORY_REPORT_FIELDS = ["issue_number", *FACTORY_FIELDS]
+MASTER_FIELDS = [
+    "source", "issue_number", "measurement_scope", "factory_role", "runtime", "model_family",
+    "model_id", "reasoning_effort", "measurement_status", "member_count", "planned_reading_tokens",
+    "estimated_factory_tokens", "input_tokens", "output_tokens", "cache_read_tokens",
+    "cache_write_tokens", "reasoning_tokens", "actual_tokens", "observed_tokens",
+    "cached_input_tokens", "retries",
+]
 
 
 def form_responses(body):
@@ -79,6 +92,62 @@ def model_family(model, reported="unknown"):
     if reported not in ("unknown", inferred):
         raise ValueError("Model family conflicts with the model ID.")
     return inferred
+
+
+def factory_issue_body(row):
+    public = validate_factory_report({field: row[field] for field in FACTORY_FIELDS})
+    payload = json.dumps(public, indent=2)
+    return (
+        f"{FACTORY_MARKER}\n\n{CONFIRMATION}\n\n"
+        f"```json\n{payload}\n```\n"
+    )
+
+
+def validate_factory_report(row):
+    if not isinstance(row, dict) or set(row) != set(FACTORY_FIELDS):
+        raise ValueError("Expected only the factory usage tracker fields.")
+    if row["runtime"] not in ("codex", "claude-code"):
+        raise ValueError("Expected codex or claude-code as the runtime.")
+    model = model_id(row["lead_model"])
+    family = model_family(model, row["lead_model_family"])
+    if row["lead_effort"] not in OPTIONS["Reasoning effort"]:
+        raise ValueError("Invalid lead effort.")
+    counts = {
+        key: token_count(key, "" if row[key] is None else str(row[key]), False)
+        for key in RUN_COUNTS
+    }
+    if not 0 <= (counts["member_count"] if counts["member_count"] is not None else -1) <= 5:
+        raise ValueError("Member count must be between zero (solo) and five.")
+    observed = counts["observed_tokens"]
+    actual = counts["actual_tokens"]
+    if observed is None or observed <= 0:
+        raise ValueError("A shareable report requires positive observed token usage.")
+    status = row["measurement_status"]
+    if status == "complete":
+        if actual != observed:
+            raise ValueError("Complete usage requires matching actual and observed totals.")
+    elif status != "partial" or actual is not None:
+        raise ValueError("Partial usage has an observed total and leaves actual usage blank.")
+    if (counts["cached_input_tokens"] or 0) > observed:
+        raise ValueError("Cached input cannot exceed observed tokens.")
+    return row | {"lead_model": model, "lead_model_family": family} | counts
+
+
+def stage_factory_issue(issue, number):
+    if (issue.get("number") != number or issue.get("state") != "open"
+            or "pull_request" in issue or issue.get("title") != FACTORY_ISSUE_TITLE):
+        raise ValueError("Expected an open factory usage issue.")
+    body = issue.get("body")
+    if not isinstance(body, str) or len(body) > 6000:
+        raise ValueError("Invalid factory usage issue body.")
+    wrapper = re.fullmatch(
+        re.escape(f"{FACTORY_MARKER}\n\n{CONFIRMATION}\n\n```json\n") + r"(.+)\n```\n?",
+        body.replace("\r\n", "\n").strip() + "\n",
+        re.DOTALL,
+    )
+    if not wrapper:
+        raise ValueError("Expected the sanitized factory report and public data confirmation.")
+    return {"issue_number": number} | validate_factory_report(json.loads(wrapper[1]))
 
 
 def stage_report(issue, number):
@@ -172,6 +241,35 @@ def factory_run_rows(source):
             }
 
 
+def master_factory_row(row, source):
+    return {
+        "source": source, "issue_number": row.get("issue_number"),
+        "measurement_scope": "factory-run", "runtime": row.get("runtime"),
+        "model_family": row["lead_model_family"], "model_id": row["lead_model"],
+        "reasoning_effort": row["lead_effort"], "measurement_status": row["measurement_status"],
+        "planned_reading_tokens": row["reading_tokens_per_member"],
+        **{key: row[key] for key in RUN_COUNTS if key != "reading_tokens_per_member"},
+    }
+
+
+def master_rows():
+    for row in factory_run_rows(FACTORY_SNAPSHOT):
+        yield master_factory_row(row, "seed")
+    for row in accepted_reports():
+        public = {key: value for key, value in row.items() if key in MASTER_FIELDS}
+        yield public | {"source": "request-report", "measurement_status": "complete"}
+    for path in sorted(FACTORY_REPORTS.glob("*.csv"), key=lambda item: int(item.stem)):
+        with path.open(encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle)
+            rows = list(reader)
+            if reader.fieldnames != FACTORY_REPORT_FIELDS or len(rows) != 1:
+                raise ValueError(f"Expected one factory report in {path.name}.")
+        row = rows[0]
+        if (None in row or None in row.values() or row.pop("issue_number") != path.stem):
+            raise ValueError(f"Invalid factory report in {path.name}.")
+        yield master_factory_row(validate_factory_report(row) | {"issue_number": path.stem}, "factory-report")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
@@ -183,21 +281,33 @@ def main():
     runs = modes.add_parser("export-runs", help="Export a shareable snapshot of a local factory ledger.")
     runs.add_argument("source", type=Path)
     runs.add_argument("output", type=Path)
+    master = modes.add_parser("master", help="Generate the combined public master tracker.")
+    master.add_argument("output", type=Path)
     args = parser.parse_args()
     try:
         if args.mode == "prepare":
             if args.number <= 0:
                 raise ValueError("Issue number must be positive.")
             issue = json.loads(args.issue_json.read_text(encoding="utf-8-sig"))
-            write_csv(SUBMISSIONS / f"{args.number}.csv", [stage_report(issue, args.number)])
+            if issue.get("title") == FACTORY_ISSUE_TITLE:
+                path = FACTORY_REPORTS / f"{args.number}.csv"
+                write_csv(path, [stage_factory_issue(issue, args.number)], FACTORY_REPORT_FIELDS)
+            else:
+                path = SUBMISSIONS / f"{args.number}.csv"
+                write_csv(path, [stage_report(issue, args.number)])
+            print(path.relative_to(ROOT).as_posix())
         elif args.mode == "export":
             if args.output.resolve().is_relative_to(SUBMISSIONS.resolve()):
                 raise ValueError("Write the aggregate export outside the submissions directory.")
             write_csv(args.output, list(accepted_reports()))
-        else:
+        elif args.mode == "export-runs":
             if args.output.resolve().is_relative_to(SUBMISSIONS.resolve()):
                 raise ValueError("Write the factory run snapshot outside the submissions directory.")
             write_csv(args.output, list(factory_run_rows(args.source)), RUN_FIELDS)
+        else:
+            if any(args.output.resolve().is_relative_to(folder.resolve()) for folder in (SUBMISSIONS, FACTORY_REPORTS)):
+                raise ValueError("Write the master CSV outside the submission directories.")
+            write_csv(args.output, list(master_rows()), MASTER_FIELDS)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"Token tracker: {error}\n")
 

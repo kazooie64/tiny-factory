@@ -48,6 +48,8 @@ Wait for an explicit go on the displayed work order, settings and estimate. A wo
 
 ## Run and review
 
+Record each approved execution with the [automatic tracker instructions](../../../tracker/README.md#record-a-run-from-the-skill), from opening the local CSV before dispatch to saving measured usage when the run ends. Reuse the same record for retries. For a copied skill, read `tracker/README.md` in the checkout given by `TINY_FACTORY_TRACKER_ROOT`. Sharing is opt-in. If logging is unavailable, report it and continue the work.
+
 1. **Plan and brief.** Map dependencies and give each writer an isolated branch/worktree or folder, with disjoint file ownership. Give dependent members the accepted artifacts or exact revision they need. Split work that exceeds one brief. Members never merge, delegate further or contact the user.
 2. **Dispatch.** Start independent members together within available slots. For native seats use the agreed model and effort on a fresh-context spawn when supported (`fork_turns="none"` on runtimes with that option). For CLI seats use the checked invocation. Keep a short newest-first numbered log of dispatches, handoffs, checks, retries and decisions. Track runs and current status per seat and show them on request.
 3. **Verify.** Inspect returned evidence, changes and file scope. Run the acceptance check yourself, including relevant tests on the combined result. For non-code deliverables, apply the observable criterion in the brief. Verify a member's blocker or try a narrower brief before accepting an impossibility claim.
