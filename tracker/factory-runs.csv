@@ -1,0 +1,9 @@
+lead_model_family,lead_model,lead_effort,measurement_status,member_count,reading_tokens_per_member,estimated_factory_tokens,actual_tokens,observed_tokens,cached_input_tokens,retries
+gpt,gpt-6.2-astra,high,complete,4,30000,196500,7659755,7659755,7278080,0
+gpt,gpt-6.2-astra,high,complete,3,30000,196500,3910161,3910161,3760640,0
+gpt,gpt-6.2-astra,high,complete,3,100000,529000,11320990,11320990,11054720,1
+gpt,gpt-6.2-astra,high,partial,3,60000,267000,,6188148,5966080,0
+gpt,gpt-6.2-astra,high,partial,4,60000,8282626,,560837685,549083392,1
+gpt,gpt-6.2-astra,high,partial,3,60000,7757472,,25074973,24699776,4
+gpt,gpt-6.2-astra,xhigh,partial,4,60000,8282626,,188332822,183806848,2
+gpt,gpt-6.2-astra,xhigh,partial,4,60000,8282626,,233774250,230280576,2

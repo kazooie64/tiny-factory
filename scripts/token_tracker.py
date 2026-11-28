@@ -24,11 +24,18 @@ COUNTS = {
     "Reasoning tokens": "reasoning_tokens",
 }
 REQUIRED_COUNTS = {"input_tokens", "output_tokens"}
+MODEL_FAMILIES = ("gpt", "claude", "other", "unknown")
 CONFIRMATION = "These are measured counts and I agree to include them in the public tracker."
-FIELDS = [
+V1_FIELDS = [
     "schema_version", "issue_number", "submitted_at_utc", "runtime", "model_id",
     "reasoning_effort", "measurement_scope", "factory_role", *COUNTS.values(),
 ]
+FIELDS = [*V1_FIELDS[:4], "model_family", *V1_FIELDS[4:]]
+RUN_COUNTS = [
+    "member_count", "reading_tokens_per_member", "estimated_factory_tokens",
+    "actual_tokens", "observed_tokens", "cached_input_tokens", "retries",
+]
+RUN_FIELDS = ["lead_model_family", "lead_model", "lead_effort", "measurement_status", *RUN_COUNTS]
 
 
 def form_responses(body):
@@ -37,7 +44,9 @@ def form_responses(body):
     sections = re.split(r"^### (.+)$", body.replace("\r\n", "\n"), flags=re.MULTILINE)
     headings = {*OPTIONS, *COUNTS, "Model ID", "Public data confirmation"}
     labels = sections[1::2]
-    if sections[0].strip() or len(labels) != len(headings) or set(labels) != headings:
+    actual = set(labels)
+    if (sections[0].strip() or len(labels) != len(actual)
+            or actual not in (headings, headings | {"Model family"})):
         raise ValueError("Expected exactly one answer for every field in the token tracker issue form.")
     return {label: value.strip() for label, value in zip(labels, sections[2::2])}
 
@@ -50,6 +59,28 @@ def token_count(label, value, required):
     return int(value)
 
 
+def model_id(value):
+    if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/@-]{0,95}", value)
+            or "//" in value or value.lower().startswith(("sk-", "ghp_", "github_pat_"))):
+        raise ValueError("Model ID must be a single model ID or alias of up to 96 characters.")
+    return value
+
+
+def model_family(model, reported="unknown"):
+    if reported not in MODEL_FAMILIES:
+        raise ValueError("Choose a supported value for Model family.")
+    identifier = model.lower().rsplit("/", 1)[-1]
+    if identifier.startswith(("gpt-", "codex-")):
+        inferred = "gpt"
+    elif identifier.startswith("claude-"):
+        inferred = "claude"
+    else:
+        return reported
+    if reported not in ("unknown", inferred):
+        raise ValueError("Model family conflicts with the model ID.")
+    return inferred
+
+
 def stage_report(issue, number):
     labels = {label["name"] for label in issue.get("labels", [])}
     if issue.get("number") != number or issue.get("state") != "open" or "pull_request" in issue or "token-usage" not in labels:
@@ -60,10 +91,8 @@ def stage_report(issue, number):
     for label, choices in OPTIONS.items():
         if parsed[label] not in choices:
             raise ValueError(f"Choose a supported value for {label}.")
-    model = parsed["Model ID"]
-    if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/@-]{0,95}", model)
-            or "//" in model or model.lower().startswith(("sk-", "ghp_", "github_pat_"))):
-        raise ValueError("Model ID must be a single model ID or alias of up to 96 characters.")
+    model = model_id(parsed["Model ID"])
+    family = model_family(model, parsed.get("Model family", "unknown"))
     counts = {
         column: token_count(label, parsed[label], column in REQUIRED_COUNTS)
         for label, column in COUNTS.items()
@@ -78,18 +107,18 @@ def stage_report(issue, number):
     if created_at.tzinfo is None:
         raise ValueError("Expected a GitHub issue timestamp with a timezone.")
     return {
-        "schema_version": 1, "issue_number": number, "submitted_at_utc": created_at.astimezone(timezone.utc).isoformat(),
-        "runtime": parsed["Runtime"], "model_id": model,
+        "schema_version": 2, "issue_number": number, "submitted_at_utc": created_at.astimezone(timezone.utc).isoformat(),
+        "runtime": parsed["Runtime"], "model_family": family, "model_id": model,
         "reasoning_effort": parsed["Reasoning effort"],
         "measurement_scope": parsed["Measurement scope"],
         "factory_role": parsed["Factory role"], **counts,
     }
 
 
-def write_csv(output, rows):
+def write_csv(output, rows, fields=FIELDS):
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("x", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=FIELDS, lineterminator="\n")
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -100,12 +129,47 @@ def accepted_reports():
         with path.open(encoding="utf-8", newline="") as handle:
             reader = csv.DictReader(handle)
             rows = list(reader)
-            if reader.fieldnames != FIELDS or len(rows) != 1:
+            if reader.fieldnames not in (V1_FIELDS, FIELDS) or len(rows) != 1:
                 raise ValueError(f"Expected the tracker header and one row in {path.name}.")
             row = rows[0]
             if None in row or None in row.values() or row["issue_number"] != path.stem:
                 raise ValueError(f"Invalid CSV row in {path.name}.")
+            version = "1" if reader.fieldnames == V1_FIELDS else "2"
+            if row["schema_version"] != version:
+                raise ValueError(f"Invalid schema version in {path.name}.")
+            if version == "1":
+                row["schema_version"] = "2"
+                row["model_family"] = model_family(model_id(row["model_id"]))
             yield row
+
+
+def factory_run_rows(source):
+    """Project only approved metrics and model metadata from the private run ledger."""
+    with source.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        required_fields = set(RUN_FIELDS) - {"lead_model_family"}
+        if not required_fields.issubset(reader.fieldnames or []):
+            raise ValueError("Input CSV is missing required factory run fields.")
+        for row in reader:
+            if None in row or None in row.values():
+                raise ValueError(f"Malformed factory run at line {reader.line_num}.")
+            status = row["measurement_status"].strip().lower()
+            if status not in ("complete", "partial"):
+                continue
+            model = model_id(row["lead_model"].strip())
+            family = model_family(model, row.get("lead_model_family", "").strip().lower() or "unknown")
+            effort = row["lead_effort"].strip().lower() or "unknown"
+            if effort not in OPTIONS["Reasoning effort"]:
+                raise ValueError(f"Invalid lead effort at line {reader.line_num}.")
+            counts = {key: token_count(key, row[key], False) for key in RUN_COUNTS}
+            if status == "complete" and counts["actual_tokens"] is None:
+                raise ValueError(f"Complete run at line {reader.line_num} is missing actual tokens.")
+            if status == "partial":
+                counts["actual_tokens"] = None
+            yield {
+                "lead_model_family": family, "lead_model": model,
+                "lead_effort": effort, "measurement_status": status, **counts,
+            }
 
 
 def main():
@@ -116,6 +180,9 @@ def main():
     prepare.add_argument("number", type=int)
     export = modes.add_parser("export", help="Combine accepted submissions into a CSV.")
     export.add_argument("output", type=Path)
+    runs = modes.add_parser("export-runs", help="Export a shareable snapshot of a local factory ledger.")
+    runs.add_argument("source", type=Path)
+    runs.add_argument("output", type=Path)
     args = parser.parse_args()
     try:
         if args.mode == "prepare":
@@ -123,10 +190,14 @@ def main():
                 raise ValueError("Issue number must be positive.")
             issue = json.loads(args.issue_json.read_text(encoding="utf-8-sig"))
             write_csv(SUBMISSIONS / f"{args.number}.csv", [stage_report(issue, args.number)])
-        else:
+        elif args.mode == "export":
             if args.output.resolve().is_relative_to(SUBMISSIONS.resolve()):
                 raise ValueError("Write the aggregate export outside the submissions directory.")
             write_csv(args.output, list(accepted_reports()))
+        else:
+            if args.output.resolve().is_relative_to(SUBMISSIONS.resolve()):
+                raise ValueError("Write the factory run snapshot outside the submissions directory.")
+            write_csv(args.output, list(factory_run_rows(args.source)), RUN_FIELDS)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"Token tracker: {error}\n")
 

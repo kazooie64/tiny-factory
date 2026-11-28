@@ -7,10 +7,11 @@ from unittest.mock import patch
 from scripts import token_tracker as tracker
 
 
-def issue_for(number=12, **changes):
+def issue_for(number=12, legacy=False, **changes):
     form = {
         "Runtime": "claude-code",
         "Model ID": "claude-sonnet-5-5",
+        "Model family": "claude",
         "Reasoning effort": "unknown",
         "Measurement scope": "reported-turn",
         "Factory role": "worker",
@@ -23,6 +24,8 @@ def issue_for(number=12, **changes):
         "Public data confirmation": f"- [x] {tracker.CONFIRMATION}",
     }
     form.update(changes)
+    if legacy:
+        del form["Model family"]
     return {
         "number": number, "state": "open", "labels": [{"name": "token-usage"}],
         "created_at": "2026-11-28T12:00:00Z",
@@ -38,7 +41,12 @@ class TokenTrackerTests(unittest.TestCase):
             with patch.object(tracker, "SUBMISSIONS", submissions):
                 for number in (12, 9):
                     report = tracker.stage_report(issue_for(number), number)
-                    tracker.write_csv(submissions / f"{number}.csv", [report])
+                    fields = tracker.FIELDS
+                    if number == 9:
+                        del report["model_family"]
+                        report["schema_version"] = 1
+                        fields = tracker.V1_FIELDS
+                    tracker.write_csv(submissions / f"{number}.csv", [report], fields)
                 output = root / "combined.csv"
                 tracker.write_csv(output, list(tracker.accepted_reports()))
                 with output.open(newline="", encoding="utf-8") as handle:
@@ -47,6 +55,8 @@ class TokenTrackerTests(unittest.TestCase):
                 self.assertEqual(rows[0]["input_tokens"], "95000")
                 self.assertEqual(rows[0]["cache_write_tokens"], "0")
                 self.assertEqual(rows[0]["reasoning_tokens"], "")
+                self.assertEqual([row["model_family"] for row in rows], ["claude", "claude"])
+                self.assertEqual([row["schema_version"] for row in rows], ["2", "2"])
                 with self.assertRaises(FileExistsError):
                     tracker.write_csv(submissions / "12.csv", [report])
 
@@ -58,6 +68,7 @@ class TokenTrackerTests(unittest.TestCase):
             ({"Total input tokens": "9000"}, "cannot exceed total input"),
             ({"Reasoning tokens": "1201"}, "cannot exceed total output"),
             ({"Model ID": "sk-example"}, "Model ID"),
+            ({"Model family": "gpt"}, "conflicts with the model ID"),
             ({"Public data confirmation": f"- [ ] {tracker.CONFIRMATION}"}, "must be checked"),
         ]
         for changes, message in cases:
@@ -68,6 +79,35 @@ class TokenTrackerTests(unittest.TestCase):
         for edit in ({"number": 11}, {"labels": []}, {"state": "closed"}, {"pull_request": {}}):
             with self.subTest(edit=edit), self.assertRaisesRegex(ValueError, "open issue"):
                 tracker.stage_report(issue_for() | edit, 12)
+
+    def test_legacy_form_and_runtime_independent_family(self):
+        report = tracker.stage_report(issue_for(legacy=True, Runtime="codex"), 12)
+        self.assertEqual(report["model_family"], "claude")
+        self.assertEqual(report["runtime"], "codex")
+        other = issue_for(legacy=True, **{"Model ID": "custom-alias"})
+        self.assertEqual(tracker.stage_report(other, 12)["model_family"], "unknown")
+
+    def test_sanitized_factory_run_snapshot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "private.csv"
+            private_fields = tracker.RUN_FIELDS + ["work_order", "notes", "lead_thread"]
+            common = {
+                "lead_model_family": "GPT", "lead_model": "gpt-6.2-astra", "lead_effort": "max",
+                "member_count": "3", "estimated_factory_tokens": "200", "observed_tokens": "150",
+                "work_order": "private order", "notes": "private notes", "lead_thread": "private ID",
+            }
+            tracker.write_csv(source, [
+                common | {"measurement_status": "complete", "actual_tokens": "150"},
+                common | {"measurement_status": "partial", "actual_tokens": "150"},
+            ], private_fields)
+            complete, partial = list(tracker.factory_run_rows(source))
+            self.assertEqual(set(complete), set(tracker.RUN_FIELDS))
+            self.assertEqual(complete["lead_model_family"], "gpt")
+            self.assertEqual(complete["lead_model"], "gpt-6.2-astra")
+            self.assertEqual(complete["lead_effort"], "max")
+            self.assertEqual(complete["actual_tokens"], 150)
+            self.assertIsNone(partial["actual_tokens"])
+            self.assertEqual(partial["observed_tokens"], 150)
 
 
 if __name__ == "__main__":

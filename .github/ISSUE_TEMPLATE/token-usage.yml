@@ -27,6 +27,18 @@ body:
     validations:
       required: true
   - type: dropdown
+    id: model_family
+    attributes:
+      label: Model family
+      description: Choose the family of the model that ran. Codex and Claude Code are runtimes.
+      options:
+        - gpt
+        - claude
+        - other
+        - unknown
+    validations:
+      required: true
+  - type: dropdown
     id: effort
     attributes:
       label: Reasoning effort
