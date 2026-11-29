@@ -5,31 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Astra-led Tiny Factory · Benchmark findings</title>
   <style>
-    :root { color-scheme: light; --ink:#061c32; --teal:#006f78; --line:#c8d9e1; }
+    :root { color-scheme:dark; --ink:#f1f1e9; --muted:#aeb9af; --paper:#0d100e; --panel:#151a17; --line:#35443b; --signal:#c3f879; --warm:#ffd59f; --tint:#151d17; }
     * { box-sizing:border-box }
-    body { margin:0; color:var(--ink); background:#eef3f5; font:1rem/1.65 "Segoe UI",Arial,sans-serif }
-    main { max-width:56rem; margin:2rem auto; background:white; border:1px solid var(--line); border-radius:1rem; overflow:hidden }
+    body { margin:0; color:var(--ink); background:var(--paper); font:1rem/1.65 "Segoe UI",Arial,sans-serif }
+    main { max-width:56rem; margin:2rem auto; background:var(--panel); border:1px solid var(--line); border-radius:1rem; overflow:hidden }
     header,section,footer { padding:1.8rem clamp(1.2rem,5vw,3.4rem) }
-    header { background:var(--ink); border-top:6px solid #00d8df; color:white }
-    header p:first-child { margin:0; text-transform:uppercase; letter-spacing:.12em; font-weight:700; color:#46eff0 }
+    header { background:var(--tint); border-top:6px solid var(--signal); color:var(--ink) }
+    header p:first-child { margin:0; text-transform:uppercase; letter-spacing:.12em; font-weight:700; color:var(--signal) }
     h1,h2 { line-height:1.12; text-wrap:balance }
     h1 { font-size:clamp(2.1rem,6vw,3.7rem); margin:1.2rem 0; letter-spacing:-.045em }
     h2 { font-size:1.65rem; margin:0 0 .8rem }
     p { margin:.55rem 0 0 }
     section+section,footer { border-top:1px solid var(--line) }
-    header p:last-child { color:#d9e9f4; max-width:60ch; font-size:1.1rem }
+    header p:last-child { color:var(--muted); max-width:60ch; font-size:1.1rem }
     .scroll { overflow-x:auto; margin:1rem 0 }
     table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:.95rem }
-    caption { text-align:left; color:var(--teal); font-weight:700; margin-bottom:.5rem }
+    caption { text-align:left; color:var(--signal); font-weight:700; margin-bottom:.5rem }
     th,td { padding:.62rem .45rem; text-align:right; border-bottom:1px solid var(--line); vertical-align:top }
     th:first-child { text-align:left }
-    thead { background:#edf7f8 }
-    tbody tr:last-child { background:#f1fbfc }
-    .note { border-left:3px solid #00b9c2; background:#f1fbfc; padding:.85rem 1rem; margin:1rem 0 0 }
-    a { color:var(--teal); text-underline-offset:.16em }
+    thead { background:var(--paper) }
+    tbody tr:last-child { background:var(--tint) }
+    .note { border-left:3px solid var(--warm); background:var(--tint); padding:.85rem 1rem; margin:1rem 0 0 }
+    a { color:var(--signal); text-underline-offset:.16em }
     footer a { display:inline-block; margin:.2rem 1.25rem .2rem 0 }
     @media(max-width:36rem){ main{margin:0;border:0;border-radius:0} th,td{padding:.5rem .3rem} }
-    @media print {body{background:white} main{max-width:none;margin:0;border:0} tr{break-inside:avoid} header{print-color-adjust:exact} }
+    @media print { :root{color-scheme:light;--ink:#151a17;--muted:#35443b;--paper:white;--panel:white;--line:#aeb9af;--signal:#35443b;--warm:#35443b;--tint:#f1f1e9} main{max-width:none;margin:0;border:0} tr{break-inside:avoid} header{print-color-adjust:exact} }
   </style>
 </head>
 <body>
