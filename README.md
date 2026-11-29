@@ -32,6 +32,21 @@ Copy the whole skill folder into the matching `.agents/skills/` or `.claude/skil
 
 [Claude setup notes](CLAUDE.md) · [Tool-neutral agent briefs](agents/README.md)
 
+## Keep a knowledge base with a curator
+
+Choose the lead and the jobs, models and effort for your 3–5 members. This example shows three. Each member sends finished work straight to the lead. An optional, independent curator helps future runs learn from what happened.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/knowledge-loop.png">
+  <img src="docs/knowledge-loop.gif" alt="The lead assigns three members and reviews their returned work. After delivery, a curator checks batched handoffs against sources. The owner approves changes to the knowledge base for future briefs.">
+</picture>
+
+1. **Do the work.** The lead assigns jobs, checks each result and returns revisions to the responsible member.
+2. **Find a reusable lesson.** The lead saves one short handoff per member, including successful ones, plus gap flags, failed checks and human corrections. The curator reads a batch and verifies proposed changes against the sources you choose.
+3. **Use it next time.** You approve individual edits. The lead or maintainer applies them to your chosen knowledge base, from a project wiki or field notebook to a story bible. Future briefs use the approved entries.
+
+To try it, tell the lead “Enable curation for this project. Use my observing handbook as the knowledge base and show me proposed edits after the next three runs.” By default, handoffs live in `~/.tiny-factory/knowledge/<collection>/inbox/`, suggested edits in `proposals/`, and approved notes in `kb/`. You can point the lead to an existing destination during setup. [Curator setup and storage](docs/knowledge-curator.md) · [Still diagram](docs/knowledge-loop.png)
+
 ## Help improve the token estimates
 
 The skills record real runs locally and can automatically queue measured usage for review if you opt in. Approved reports update the [master token CSV](tracker/master-token-usage.csv). For an individual request, [submit your measured token counts](https://github.com/Kazooie64/tiny-factory/issues/new?template=token-usage.yml). [Tracker setup](tracker/README.md#record-a-run-from-the-skill)
