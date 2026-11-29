@@ -8,6 +8,12 @@ One work order goes to a lead, who briefs the specialists and brings their revie
 
 [Download the HTML guide](https://raw.githubusercontent.com/Kazooie64/tiny-factory/main/docs/README.html) · [Contribute](CONTRIBUTING.md)
 
+## A knowledge curator for your Tiny Factory
+
+![Benchmark infographic. The factory with a curator matched solo Astra on all 336 rules for $6.68 versus $31.85 in estimated API cost. Luna also found 84 stale handbook entries.](docs/astra-curator-infographic.png)
+
+On this reading-heavy job, Astra used **81% fewer tokens** as lead of the curated factory. The three Terra members read the source material, Astra reviewed their evidence, and Luna proposed corrections for the knowledge owner. Total team tokens increased while estimated API spend fell **79%**. [Download the findings (.htm)](https://github.com/Kazooie64/tiny-factory/raw/refs/heads/main/astra-factory-findings.htm) · [Per-call measurements](docs/benchmarks/astra-factory-calls.csv)
+
 ## Try the simulator
 
 Pick **3–5 workers**, set each seat's model and effort, and compare **tokens** and **estimated API cost**. Click **Send work order** to step through a CSV export assignment, a revision, and human approval. The demo makes zero model calls. [Offline simulator source](site/index.html)

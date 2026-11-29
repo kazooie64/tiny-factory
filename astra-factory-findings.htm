@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Astra-led Tiny Factory · Benchmark findings</title>
+  <style>
+    :root { color-scheme: light; --ink:#061c32; --teal:#006f78; --line:#c8d9e1; }
+    * { box-sizing:border-box }
+    body { margin:0; color:var(--ink); background:#eef3f5; font:1rem/1.65 "Segoe UI",Arial,sans-serif }
+    main { max-width:56rem; margin:2rem auto; background:white; border:1px solid var(--line); border-radius:1rem; overflow:hidden }
+    header,section,footer { padding:1.8rem clamp(1.2rem,5vw,3.4rem) }
+    header { background:var(--ink); border-top:6px solid #00d8df; color:white }
+    header p:first-child { margin:0; text-transform:uppercase; letter-spacing:.12em; font-weight:700; color:#46eff0 }
+    h1,h2 { line-height:1.12; text-wrap:balance }
+    h1 { font-size:clamp(2.1rem,6vw,3.7rem); margin:1.2rem 0; letter-spacing:-.045em }
+    h2 { font-size:1.65rem; margin:0 0 .8rem }
+    p { margin:.55rem 0 0 }
+    section+section,footer { border-top:1px solid var(--line) }
+    header p:last-child { color:#d9e9f4; max-width:60ch; font-size:1.1rem }
+    .scroll { overflow-x:auto; margin:1rem 0 }
+    table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:.95rem }
+    caption { text-align:left; color:var(--teal); font-weight:700; margin-bottom:.5rem }
+    th,td { padding:.62rem .45rem; text-align:right; border-bottom:1px solid var(--line); vertical-align:top }
+    th:first-child { text-align:left }
+    thead { background:#edf7f8 }
+    tbody tr:last-child { background:#f1fbfc }
+    .note { border-left:3px solid #00b9c2; background:#f1fbfc; padding:.85rem 1rem; margin:1rem 0 0 }
+    a { color:var(--teal); text-underline-offset:.16em }
+    footer a { display:inline-block; margin:.2rem 1.25rem .2rem 0 }
+    @media(max-width:36rem){ main{margin:0;border:0;border-radius:0} th,td{padding:.5rem .3rem} }
+    @media print {body{background:white} main{max-width:none;margin:0;border:0} tr{break-inside:avoid} header{print-color-adjust:exact} }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p>Tiny Factory / Benchmark findings</p>
+    <h1>How far can one Astra lead go?</h1>
+    <p>Across 159,600 synthetic publications, a three-member factory with a knowledge curator matched solo Astra on all 336 rules, flagged 84 stale handbook entries and used 21% of the estimated API spend.</p>
+  </header>
+  <section>
+    <h2>One work order, three independent runs</h2>
+    <p>For each of 28 portfolios, the job was to find the latest adopted rule in three publication books. Every answer had to include the exact value, exception and publication ID. Drafts, withdrawals and superseded decisions were part of the source material.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Benchmark results">
+      <table>
+        <caption>Measured usage and standard API-equivalent cost</caption>
+        <thead><tr><th scope="col">Setup</th><th scope="col">Calls</th><th scope="col">Total tokens</th><th scope="col">Cost</th><th scope="col">Rules correct</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Astra solo</th><td>28</td><td>4,374,258</td><td>$31.85</td><td>336/336</td></tr>
+          <tr><th scope="row">Astra + three Terra members</th><td>113</td><td>6,419,255</td><td>$6.27</td><td>336/336</td></tr>
+          <tr><th scope="row">Same roster + Luna curator</th><td>153</td><td>7,361,778</td><td>$6.68</td><td>336/336</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Solo Astra 6.2 xhigh read all three books. In each factory, Astra wrote the briefs. Three Terra 6.1 medium members each read one book and returned findings with citations. Astra reviewed those excerpts and the independent check results. In the curated run, Astra rejected seven worker returns with notes. Their corrections and review costs are included.</p>
+  </section>
+  <section>
+    <h2>Where the expensive model spent its tokens</h2>
+    <p>Solo Astra processed <strong>4,374,258 tokens</strong>. As lead, Astra used <strong>707,058</strong> in the factory and <strong>829,863</strong> in the independently rerun factory with a curator. Terra handled the bulk reading. Even with Luna on the team, Astra’s own token use fell <strong>81.0%</strong> and total API-equivalent cost fell <strong>79.0%</strong>.</p>
+    <p class="note">Total team usage went up. The saving came from moving work to lower-priced models. Subscription quota consumption and actual charges were outside the measurements.</p>
+  </section>
+  <section>
+    <h2>What the knowledge curator added</h2>
+    <p>After each delivery, Luna xhigh checked the handbook against the accepted work and cited sources. It proposed precise replacements for <strong>84 of 84 planted stale entries</strong> across the 28 portfolios. The review ended at the proposal stage. In a user’s factory, the knowledge owner decides which edits to apply.</p>
+    <p>Luna’s 28 calls used 626,580 tokens and cost an estimated <strong>3.34¢ combined</strong>. The $0.41 difference between the two factory totals also includes differences in their independent planning, member work, retries, review and cache use.</p>
+  </section>
+  <section>
+    <h2>Reading the comparison</h2>
+    <p>All arms finished the same portfolios with the same acceptance test and revision opportunity. Each call started a fresh read-only Codex CLI session. Source text was supplied in context. The comparison covers this reading-heavy job, with a 6.42M-token factory run. Other work orders, team sizes and cache conditions can produce different results.</p>
+    <p>Token totals include input and output. Cached input is counted once. Per million ordinary input / cached input / output tokens, the run used $8 / $0.40 / $40 for Astra, $1 / $0.05 / $5 for Terra and $0.10 / $0.01 / $0.50 for Luna. Pricing all input as uncached gives $35.53 solo, $11.65 for the factory and $12.85 with curation. Three preflight calls totaling 62,453 tokens are excluded from the comparison.</p>
+  </section>
+  <footer>
+    <a href="https://github.com/Kazooie64/tiny-factory/blob/main/docs/benchmarks/astra-factory-calls.csv">Per-call measurements (CSV)</a>
+    <a href="https://github.com/Kazooie64/tiny-factory/blob/main/docs/knowledge-curator.md">Curator setup</a>
+    <a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a>
+  </footer>
+</main>
+</body>
+</html>
