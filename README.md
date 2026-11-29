@@ -36,6 +36,8 @@ Copy the whole skill folder into the matching `.agents/skills/` or `.claude/skil
 
 Choose the lead and the jobs, models and effort for your 3–5 members. This example shows three. Each member sends finished work straight to the lead. An optional, independent curator helps future runs learn from what happened.
 
+**Check curator accuracy on your own examples.** A smaller model can miss a real problem and return a clean-looking list. On 12 known gaps, GPT‑6 Luna low found 9 and 6 in two earlier replays. In a fresh sweep, Luna xhigh and Claude Haiku 5.5 each found all 12 twice. Test with known errors, including rules that workers quietly corrected during successful jobs. [Measured recall, tokens and cost](docs/benchmarks/curator-comparison.md)
+
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/knowledge-loop.png">
   <img src="docs/knowledge-loop.gif" alt="The lead assigns three members and reviews their returned work. After delivery, a curator checks batched handoffs against sources. The owner approves changes to the knowledge base for future briefs.">

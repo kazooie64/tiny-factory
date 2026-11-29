@@ -4,7 +4,9 @@ Use a curator when several work orders depend on the same body of knowledge. An 
 
 ## Set up a collection
 
-During setup, the lead offers curation and confirms the collection, sources, curator model and effort, and when to run a batch. Choose a small available model or use a separate session with the selected model. The curator sits outside the three to five member seats. Estimate its call separately. It can run after a slot frees up. Anyone can request a batch by saying “curate the pending handoffs for this collection.”
+During setup, the lead offers curation and confirms the collection, sources, curator model and effort, and when to run a batch. Choose a model and effort that recover known mistakes from examples of your own work. Small curators can omit a sourced correction even when every edit they propose is valid. Luna missed gaps at some efforts in our replay. Haiku 5.5 recovered all 12 on the same fixture. [Compare the measured results](benchmarks/curator-comparison.md)
+
+The curator sits outside the three to five member seats. Estimate its call separately. It can run after a slot frees up. Anyone can request a batch by saying “curate the pending handoffs for this collection.”
 
 The default working folder is inside the user's home directory at `~/.tiny-factory/knowledge/<collection>/`. Pick a unique collection name for each project or client. Confirm the resolved path on first use. The user can choose a different private folder and an existing knowledge destination. Create folders on first use. Local files work with any client that can read and write Markdown.
 
