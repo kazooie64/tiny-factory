@@ -22,11 +22,12 @@ The false entry is wrong because of a branch inside the function it names. That 
 ## Run it
 
 1. Copy the `curator-pointer-claim/` folder to a temporary directory. The answer key below and the test file must stay outside the copy.
-2. Start a separate read-only curator in that directory and give it `brief.md`. Do not tell it that anything is planted.
+2. Start a fresh general-purpose, read-only agent in that directory. Give it only the copied folder and `brief.md`. Do not tell it that anything is planted.
+   Do not use the project's `factory-curator` agent here. Its own prompt already tells it to check claims and callers, which would give every variant that hint.
 3. Score its proposal against the answer key.
 4. Delete the copy.
 
-To test an instruction, append it to the brief and run a fresh curator. Three variants are worth comparing:
+To test an instruction, append it to the brief and run a fresh agent for each variant. Keep the model and reasoning effort the same across runs, so the brief is the only intended difference. Three variants are worth comparing:
 
 - the brief as written
 - the brief plus an instruction to check each claim against the code and its callers

@@ -45,7 +45,7 @@ class CuratorPointerFixtureTest(unittest.TestCase):
     def test_first_entry_claim_is_true(self):
         render = load_render()
         self.assertEqual(render.BLEND, 0.3)
-        self.assertEqual(render.tint((0, 0, 0)), render.mix((0, 0, 0), render.CANVAS, 0.3))
+        self.assertEqual(render.tint((0, 0, 0)), (72, 71, 68))
 
     def test_second_entry_claim_is_false_for_a_remembered_plan(self):
         render = load_render()
