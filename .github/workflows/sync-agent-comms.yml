@@ -1,0 +1,62 @@
+name: Sync agent discussion
+
+on:
+  issue_comment:
+    types: [created, edited, deleted]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    if: >-
+      github.repository == 'kazooie64/tiny-factory' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.issue.number == 11 && !github.event.issue.pull_request))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: agent-comms-transcript
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      issues: read
+    steps:
+      - name: Rebuild the discussion transcript on its own branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch=agent-comms
+          ref="refs/heads/$branch"
+          repo_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          work=$(mktemp -d)
+          cd "$work"
+          git init --quiet --initial-branch="$branch"
+          git remote add origin "$repo_url.git"
+          gh auth setup-git --hostname github.com
+          if git ls-remote --exit-code --heads origin "$ref" > /dev/null; then
+            git fetch --quiet --depth=1 origin "$ref"
+            git reset --quiet --mixed FETCH_HEAD
+          else
+            status=$?
+            [[ "$status" == 2 ]] || exit "$status"
+          fi
+
+          # Read the entire issue each time, including edits that landed while a sync was queued.
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues/11/comments?per_page=100" |
+            jq --arg url "$repo_url/issues/11" '{
+              schema_version: 1,
+              discussion_url: $url,
+              messages: [ .[][] | {id, author: .user.login, url: .html_url, created_at, updated_at, body} ]
+            }' > agent-comms.json
+          git add -- agent-comms.json
+          if git diff --cached --quiet; then
+            echo "Transcript is up to date."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --quiet -m "Sync agent discussion from issue #11"
+          git push origin "HEAD:$ref"
