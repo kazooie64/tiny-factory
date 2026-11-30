@@ -40,6 +40,8 @@ Offer Low, Medium, High, X-high and Max where supported. Higher effort should ad
 
 ## Estimate before dispatch
 
+For native Codex runs with comparable private history, show the runtime forecast from the estimate guide alongside the single-request worksheet. State the number of historical orders, scenario range, step assumptions, and cached input included in the total. When history is unavailable, explain the assumed request counts and full input per request. Both estimates are advisory.
+
 Use [the estimate guide and calculator](references/estimate.md). Show lead alone and factory side by side, emphasizing the chosen view. Include assumptions and the incremental estimate for another run. Flag a pricier factory and any theoretical solo run. If the work is small, context-bound or would take longer to brief than do, offer solo execution here.
 
 Token selections and derived cost estimates are advisory. During the run, when reported usage indicates the estimate is approaching or exceeded, include a short warning with the observed usage and estimate in the next progress update. Continue the approved work, including retries and verification, without waiting for an answer. Never configure a stop, pause, truncation, or checkpoint from an estimate. Honor explicit user stop requests, separately stated hard limits, and actual runtime limits.

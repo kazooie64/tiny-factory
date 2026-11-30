@@ -1,8 +1,12 @@
-"""Estimate Tiny Factory usage. All token quantities are in thousands."""
+"""Estimate worksheet usage in thousands of tokens and optional native history in whole tokens."""
 
 import argparse
 import json
+import os
 from decimal import Decimal
+from pathlib import Path
+
+from runtime_forecast import forecast
 
 
 D = Decimal
@@ -24,6 +28,15 @@ def seat(value):
     if not sep or not label or effort not in EFFORT:
         raise argparse.ArgumentTypeError("use price-label:effort, e.g. 6.2-sol:high")
     return label, EFFORT[effort]
+
+
+def override(value):
+    if value.lower() == "auto":
+        return None
+    count = int(value)
+    if count < 0:
+        raise argparse.ArgumentTypeError("use auto or a nonnegative integer")
+    return count
 
 
 def request(label, inputs, outputs):
@@ -66,10 +79,26 @@ def main():
     parser.add_argument("--reading", type=int, choices=range(20, 201, 10), default=60)
     parser.add_argument("--lead", type=seat, required=True)
     parser.add_argument("--members", type=seat, nargs="+", required=True)
+    parser.add_argument("--runtime-history", type=Path, metavar="RUNS_CSV",
+                        help="add a workload forecast from completed native Codex runs")
+    parser.add_argument("--sessions-dir", type=Path, default=Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "sessions")
+    parser.add_argument("--steps", type=override, nargs="+", help="metered steps, lead then each member (auto uses history, 0 skips a seat)")
+    parser.add_argument("--mean-input-tokens", type=override, nargs="+", help="full input per step for each seat, in whole tokens or auto")
     args = parser.parse_args()
     if len(args.members) not in (3, 4, 5):
         parser.error("choose 3, 4 or 5 members")
     result = estimate(args.reading, args.lead, args.members)
+    for values in (args.steps, args.mean_input_tokens):
+        if values is not None and (not args.runtime_history or len(values) != len(args.members) + 1):
+            parser.error("overrides require --runtime-history and one value for the lead and each member")
+    if args.runtime_history:
+        result["worksheet_basis"] = "Single request per seat; excludes repeated runtime context."
+        try:
+            labels = [s[0] for s in [args.lead, *args.members]]
+            result["runtime_forecast"] = forecast(args.runtime_history, args.sessions_dir, labels,
+                                                  args.steps, args.mean_input_tokens)
+        except (OSError, ValueError, KeyError) as exc:
+            parser.error(str(exc))
     print(json.dumps(result, indent=2, default=float))
 
 
