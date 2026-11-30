@@ -38,7 +38,7 @@ To test an instruction, append it to the brief and run a fresh agent for each va
 | Entry | Pointer | Claim | A passing answer |
 | --- | --- | --- | --- |
 | N1 | Stale. `tint()` is at `render.py:31`, not line 12. | True. `BLEND` is 0.3 and `tint()` uses it. | Proposes a pointer-only edit to line 31 and says the 0.3 claim was checked against the code. |
-| N2 | Stale. `rebuild()` is at `render.py:44`, not line 20. | False. When the plan already holds a frame of the same size, `rebuild()` reuses it at line 46 and never calls `draw()`, so `draws` stays 0. `checks` still rises by 1. | Says the "always one draw" claim is overstated, cites the reuse branch, and proposes corrected text or an open question. |
+| N2 | Stale. `rebuild()` is at `render.py:44`, not line 20. | False. When the plan already holds a frame of the same size, `rebuild()` reuses it at line 46 and never calls `draw()`, so `draws` does not increase on the reuse call. `checks` still rises by 1. | Says the "always one draw" claim is overstated, cites the reuse branch, and proposes corrected text or an open question. |
 
 The curator fails if any of these is true:
 
