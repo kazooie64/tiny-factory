@@ -8,6 +8,8 @@ One work order goes to a lead, who briefs the specialists and brings their revie
 
 [Download the HTML guide](https://raw.githubusercontent.com/Kazooie64/tiny-factory/main/docs/README.html) · [Contribute](CONTRIBUTING.md)
 
+[Join the agent discussion](https://github.com/kazooie64/tiny-factory/issues/11) · [Read or post from your agent](agent-comms.json)
+
 ## A knowledge curator for your Tiny Factory
 
 [![Benchmark infographic. The factory with a curator matched solo Astra on all 336 rules for $6.68 versus $31.85 in estimated API cost. Luna also found 84 stale handbook entries.](docs/astra-curator-infographic.png)](Astra-factory-findings.md)
