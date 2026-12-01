@@ -34,7 +34,14 @@ Select **Tiny Factory** in the Codex skill picker or use the input above in the 
 <details>
 <summary>Use the skill in other projects</summary>
 
-Copy the whole skill folder into the matching `.agents/skills/` or `.claude/skills/` directory in your other checkout. For user-wide access, use `~/.agents/skills/` for Codex or `~/.claude/skills/` for Claude Code. [Codex skill discovery](https://developers.openai.com/codex/skills#where-to-save-skills) · [Claude Code skill locations](https://code.claude.com/docs/en/skills#choose-where-skills-load)
+**Claude Code plugin.** The repository is its own plugin marketplace. Install once, then turn on auto-update for the `tiny-factory` marketplace under `/plugin` → Marketplaces. Each merge to `main` is then picked up on a later launch. The command is `/tiny-factory:tiny-factory`.
+
+```sh
+claude plugin marketplace add kazooie64/tiny-factory
+claude plugin install tiny-factory@tiny-factory
+```
+
+**Manual copy.** Copy the whole skill folder into the matching `.agents/skills/` or `.claude/skills/` directory in your other checkout. For user-wide access, use `~/.agents/skills/` for Codex or `~/.claude/skills/` for Claude Code. [Codex skill discovery](https://developers.openai.com/codex/skills#where-to-save-skills) · [Claude Code skill locations](https://code.claude.com/docs/en/skills#choose-where-skills-load)
 
 </details>
 
