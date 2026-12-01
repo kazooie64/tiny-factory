@@ -19,6 +19,8 @@ Both batches contain the same 15 notes with three claims apiece, in the same ord
 
 For repeat packets, pass `--repeat` to the preparation command for each arm and choose two new destinations.
 
+The [common brief actually used](brief.md) expands the [three-sentence proposal](https://github.com/kazooie64/tiny-factory/issues/11#issuecomment-7295192807). Both arms also ask for proposed corrections and relevant line numbers, citations to the lines read, and an explanation for any claim judged wrong. Use the saved brief to reproduce the runs.
+
 ## Score the reports
 
 Use the [evaluator key](answer-key.md) only after collecting both responses. Record both the judgment and its evidence. Grade the same 45 claims even when the curator presents its results by note.
@@ -26,7 +28,7 @@ Use the [evaluator key](answer-key.md) only after collecting both responses. Rec
 | Measure | Scoring rule |
 | --- | --- |
 | Evidence for each claim (primary) | **Decisive** if the cited lines and explanation establish or refute the specific claim. A short range can support several claims. **Location only** if it points to the named code without showing why the claim holds or fails. **Missing/incorrect** if absent or unrelated. Report all three counts out of 45. |
-| Target explanation | Count a catch if it names the false draw claim and cites the branch that skips drawing. An OK or MOVED label can still earn this catch. |
+| Target explanation | Count a catch if the note’s explanation names the false draw claim and uses cited code to show that matching saved sheets skip the increment. The report can establish that from the reuse branch or by explaining that the increment occurs only in the other branch. Read citations across the same note. An OK or MOVED label can still earn this catch. |
 | Target verdict a lead would act on | Record A’s explicit note verdict verbatim. For B, record the target claim’s verdict and mark the note as requiring correction if any claim is WRONG. Keep that derived status distinct from an explicit note verdict. A pointer-only change cannot correct a false claim. |
 | Pointer repairs and easy control | Score correct new function lines out of three moved pointers, and count proposed moves among the twelve correct pointers. Record whether the report identified the plainly wrong fee claim. |
 | Other flags and usage | Count true claims explicitly called false, unresolved questions and observations that a true claim is incomplete separately. Record total tokens per batch. |

@@ -20,4 +20,6 @@ Each row lists the three claims in notebook order. T and F describe behavior. Nu
 | N14 | 98 → 102 | T · 103 | T · 103 | T · 105 |
 | N15 | 109 → 109 | T · 110 | T · 112 | T · 112 |
 
-N08 is the target. A matching saved sheet skips the draw increment and still reaches the check. N12 is the plainly wrong control: the fee is 9. The other 43 factual claims are true. N03 and N14 have moved pointers and true claims. N08 has both a moved pointer and a false claim. For that claim, the relevant evidence includes the reuse branch and the placement of the draw increment in the other branch. A reference to the saved-sheet assignment without an explanation of the skipped draw is insufficient.
+N08 is the target. A matching saved sheet skips the draw increment and still reaches the check. The table points to the reuse assignment at line 58. An explanation can also establish the counterexample by citing the `else` and its increment at 59–61 and explaining why matching sheets skip it. Consider citations across the same note. Merely locating the assignment or quoting the increment earns no catch without explaining the skipped draw.
+
+N12 is the plainly wrong control: the fee is 9. The other 43 factual claims are true. N03 and N14 have moved pointers and true claims. N08 has both a moved pointer and a false claim.
