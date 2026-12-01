@@ -1,6 +1,9 @@
 {
   "name": "tiny-factory",
-  "owner": { "name": "Kazooie64" },
+  "description": "Tiny Factory for Claude Code: one work order, a lead and three to five subagents.",
+  "owner": {
+    "name": "Kazooie64"
+  },
   "plugins": [
     {
       "name": "tiny-factory",

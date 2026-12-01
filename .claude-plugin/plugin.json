@@ -1,6 +1,9 @@
 {
   "name": "tiny-factory",
   "description": "Plan and run one work order with a Claude lead and three to five subagents. Show a solo versus team estimate, review each result, and coordinate revisions.",
+  "author": {
+    "name": "Kazooie64 and Tiny Factory contributors"
+  },
   "homepage": "https://github.com/kazooie64/tiny-factory",
   "repository": "https://github.com/kazooie64/tiny-factory",
   "license": "MIT",
