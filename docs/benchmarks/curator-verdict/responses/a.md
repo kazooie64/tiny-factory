@@ -1,0 +1,15 @@
+- **N01 — OK.** Hyphens are removed, the sequence is zero-padded to at least three characters, and `/` separates them (lines 4–7).
+- **N02 — OK.** Proofs return draft stock; otherwise posters use heavy stock and other jobs use standard stock (lines 10–15).
+- **N03 — OK.** Nonpositive scales preserve the dimensions. Positive scales use integer conversion with a minimum of one for each dimension (lines 18–22).
+- **N04 — OK.** Nonpositive copies return zero before pack size is checked. For positive copies, sizes below one raise `ValueError`; the formula rounds partial packs up (lines 25–30).
+- **N05 — OK.** Urgency selects rush first; otherwise color selects color, and the remaining jobs use mono (lines 33–38).
+- **N06 — OK.** The base is eight below width 300 and twelve at or above 300; bleed adds three (lines 41–45).
+- **N07 — OK.** The text is stripped, nonpositive limits return an empty string, and positive limits keep the cleaned text’s beginning (lines 48–52).
+- **N08 — WRONG.** Every call records one check, but a draw is recorded only when there is no saved sheet or its size differs. A matching saved sheet is returned without a draw (lines 55–63).
+- **N09 — OK.** Coated work starts at 20 seconds and uncoated work at 12; layers beyond the first add four seconds each. For zero or one layer, there is no extra time (lines 66–69).
+- **N10 — OK.** The serial is reduced modulo eight, the last two characters of the year string are kept, and `-` separates them (lines 72–75).
+- **N11 — OK.** Offline status returns unknown; otherwise levels below 10 return replace, and levels of 10 or more return ready (lines 78–83).
+- **N12 — WRONG.** Pickup waives the fee, but delivery of 50 or more copies costs **9**, not 19; smaller deliveries cost 4 (lines 86–91).
+- **N13 — OK.** Fragile work gets rigid packaging first; otherwise widths above 420 use a tube and widths of 420 or less ship flat (lines 94–99).
+- **N14 — OK, MOVED.** The behavior is accurate: members start at 48 hours, others at 24, and holidays add 12. The function begins at line **102**, not line 98; line 98 is inside `sleeve()` (lines 94–105).
+- **N15 — OK.** The items are copied into a list, and when requested, a count line is appended after them using `len(items)` (lines 109–113).
