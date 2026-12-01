@@ -34,7 +34,7 @@ Select **Tiny Factory** in the Codex skill picker or use the input above in the 
 <details>
 <summary>Use the skill in other projects</summary>
 
-**Claude Code plugin.** The repository is its own plugin marketplace. Install once, then turn on auto-update for the `tiny-factory` marketplace under `/plugin` → Marketplaces. Each merge to `main` is then picked up on a later launch, including merges that only change docs. The command is `/tiny-factory:tiny-factory`.
+**Claude Code plugin.** The repository is its own plugin marketplace. Install once, then turn on auto-update for the `tiny-factory` marketplace under `/plugin` → Marketplaces. Each merge to `main` is an update, including merges that only change docs. Once an update is installed, new conversations use it. If you resume a conversation where you already used Tiny Factory, run `/tiny-factory:tiny-factory` again to load the updated instructions and helpers.
 
 ```sh
 claude plugin marketplace add kazooie64/tiny-factory
