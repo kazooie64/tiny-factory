@@ -31,7 +31,7 @@ On later runs, open the collection settings and verify the project and destinati
 
 The risky entry is the one whose pointer still works. Suppose a handbook says "`queue_write()` (store.rs:210): a failed write is tried again on the next tick." The function is on that line and has not changed. Its caller now advances the timer before it writes, so a failed write waits for the next full interval. Reading only the function makes the entry look right. Reading the caller shows it is wrong, and "I need to check the caller" is a good answer; a clean pass is the miss.
 
-When a collection holds entries like this, plant one false entry of each kind before trusting a curator with it: a wrong value beside a working pointer, and a true function with a changed caller. Plant them in a disposable copy or a test fixture, never in the live knowledge base, and discard the copy after scoring. Score the curator on what it flags and on what it passes. [One trial on real notes](benchmarks/curator-code-notes.md)
+When a collection holds entries like this, plant one false entry of each kind before trusting a curator with it: a wrong value beside a working pointer, and a true function with a changed caller. Plant them in a disposable copy or a test fixture, never in the live knowledge base, and discard the copy after scoring. Score the curator on what it flags and on what it passes. [One trial on real notes](benchmarks/curator-code-notes.md) A third kind hides inside the named function: a branch that skips what the entry says always happens. [A small fixture](benchmarks/curator-pointer-claim.md) covers it.
 
 ### Example from a fiction project
 
