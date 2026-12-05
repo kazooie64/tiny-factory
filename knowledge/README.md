@@ -22,3 +22,10 @@ When a cited source changes, update or delete the entry in the same pull request
 
 | Entry | Area | Lesson |
 | --- | --- | --- |
+| [claude-md-imports-agents-md](docs/claude-md-imports-agents-md.md) | docs | Keep `@AGENTS.md` as the first line of CLAUDE.md. |
+| [run-rules-in-both-skills](skills/run-rules-in-both-skills.md) | skills | Change run and review rules in both skills in the same pull request. |
+| [plugin-agents-list](skills/plugin-agents-list.md) | skills | List every Claude agent file in plugin.json `agents`. |
+| [test-skill-edits-with-project-command](skills/test-skill-edits-with-project-command.md) | skills | In a checkout with the plugin installed, test skill edits with `/tiny-factory`. |
+| [ci-runs-tests-on-main](skills/ci-runs-tests-on-main.md) | skills | Run the unit tests on every pull request and every push to main. |
+| [one-skill-per-runtime](skills/one-skill-per-runtime.md) | skills | Keep one skill per runtime; don't copy, rebuild or re-upload it. |
+| [finish-stale-lock](tracker/finish-stale-lock.md) | tracker | When finish reports a stale lock, confirm no finish is running, then remove the `.lock`. |

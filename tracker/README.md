@@ -25,6 +25,8 @@ When work ends or fails, run `finish` with the measured counts covering the same
 python -m scripts.log_factory_run finish "/path/to/local-record.csv" --measurement partial --observed 83000 --cached-input 12000 --retries 1
 ```
 
+If `finish` reports that another finish is running and none is, an earlier finish was interrupted. Remove the `.lock` file it names, then run `finish` again.
+
 With sharing enabled by the user, `finish` submits measured data automatically. Leave the sharing setting as supplied. Otherwise the CSV stays local. To intentionally share a previously saved measurement, run `python -m scripts.log_factory_run submit "/path/to/local-record.csv"`. If a submission cannot be confirmed, check the issue list before retrying. The adjacent `.submission` receipt prevents repeated posts. If you verify there was no issue, remove that receipt before retrying.
 
 </details>
