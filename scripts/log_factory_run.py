@@ -50,8 +50,11 @@ def finish(args):
     lock = path.with_suffix(".lock")
     if path.resolve().parent != LOCAL_RUNS.resolve():
         raise ValueError("Use the run CSV returned by start.")
-    with lock.open("x", encoding="utf-8"):
-        pass
+    try:
+        with lock.open("x", encoding="utf-8"):
+            pass
+    except FileExistsError:
+        raise ValueError(f"Another finish is running. If none is, remove the stale lock {lock} and retry.") from None
     try:
         row = load_record(path)
         if row["measurement_status"] not in ("pending", "unavailable"):
@@ -67,6 +70,7 @@ def finish(args):
             raise ValueError("Use partial when some measured totals are available.")
         row["retries"] = tracker.token_count("retries", args.retries, False)
         updated = path.with_suffix(".tmp")
+        updated.unlink(missing_ok=True)  # Left by an interrupted finish; the lock is held.
         tracker.write_csv(updated, [row], tracker.FACTORY_FIELDS)
         updated.replace(path)
     finally:

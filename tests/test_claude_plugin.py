@@ -50,6 +50,51 @@ class ClaudePluginTests(unittest.TestCase):
                     self.assertTrue(resolved.is_relative_to(ROOT))
                     self.assertTrue(resolved.exists())
 
+    def test_skill_front_matter_is_user_invoked(self):
+        text = (ROOT / ".claude" / "skills" / "tiny-factory" / "SKILL.md").read_text(encoding="utf-8")
+        front = text.split("---")[1]
+        self.assertIn("name: tiny-factory\n", front)
+        self.assertIn("disable-model-invocation: true\n", front)
+        self.assertRegex(front, r"\ndescription: \S")
+
+    def test_curator_agent_stays_read_only(self):
+        text = (ROOT / ".claude" / "agents" / "factory-curator.md").read_text(encoding="utf-8")
+        tools = re.search(r"^tools: (.+)$", text, re.M)
+        self.assertIsNotNone(tools)
+        self.assertEqual({t.strip() for t in tools.group(1).split(",")}, {"Read", "Grep", "Glob"})
+
+    def test_readme_install_commands_match_the_manifests(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        market, plugin = load("marketplace.json")["name"], load("plugin.json")["name"]
+        self.assertIn("claude plugin marketplace add kazooie64/tiny-factory", readme)
+        self.assertIn(f"claude plugin install {plugin}@{market}", readme)
+        self.assertIn(f"/{plugin}:tiny-factory", readme)
+
+    def test_claude_md_imports_agents_md(self):
+        first = (ROOT / "CLAUDE.md").read_text(encoding="utf-8").splitlines()[0]
+        self.assertEqual(first, "@AGENTS.md")
+
+    def test_instruction_and_knowledge_links_resolve(self):
+        files = [ROOT / name for name in ("AGENTS.md", "CLAUDE.md", "README.md", "CONTRIBUTING.md")]
+        files += sorted((ROOT / "knowledge").rglob("*.md"))
+        link = re.compile(r"\]\(([^)#\s:]+)[)#]")
+        for file in files:
+            for target in link.findall(file.read_text(encoding="utf-8")):
+                with self.subTest(file=file.name, link=target):
+                    self.assertTrue((file.parent / target).exists())
+
+    def test_knowledge_entries_cite_existing_sources(self):
+        for entry in sorted((ROOT / "knowledge").rglob("*.md")):
+            if entry.parent == ROOT / "knowledge":
+                continue
+            front = entry.read_text(encoding="utf-8").split("---")[1]
+            with self.subTest(entry=entry.name):
+                for key in ("area:", "verified_at:", "sources:", "origin:"):
+                    self.assertIn(key, front)
+                sources = re.search(r"^sources: \[(.*)\]$", front, re.M).group(1)
+                for source in filter(None, (s.strip() for s in sources.split(","))):
+                    self.assertTrue((ROOT / source).exists(), source)
+
 
 if __name__ == "__main__":
     unittest.main()

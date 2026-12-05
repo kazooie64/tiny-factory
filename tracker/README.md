@@ -67,6 +67,6 @@ The export includes lead family, model and effort, measurement status, team size
 
 ## Maintain the intake
 
-Review the issue, then run **Stage token usage report** from Actions on `main` with its issue number. The workflow validates the report and opens a bot PR with its own CSV and the refreshed master. Review both and approve the PR before merging. Request and turn reports live in `tracker/submissions/`. Factory-run reports live in `tracker/factory-submissions/`.
+Review the issue, then run **Stage token usage report** from Actions on `main` with its issue number. The workflow validates the report and opens a bot PR with its own CSV and the refreshed master. Review both and approve the PR before merging. Request and turn reports live in `tracker/submissions/`. Factory-run reports live in `tracker/factory-submissions/`, which the workflow creates on first use.
 
 Review one intake PR at a time so each refresh builds on the last accepted version. If an issue changes after staging, close the PR and delete its intake branch before staging the corrected version. The workflow returns the existing PR on repeat runs and skips issue numbers already merged.

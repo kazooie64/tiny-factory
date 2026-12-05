@@ -31,25 +31,36 @@ Clone the repo and start your client in that checkout. Both clients discover the
 
 Select **Tiny Factory** in the Codex skill picker or use the input above in the CLI or IDE extension. In Claude Code, start with the slash command. Give the lead the project paths it needs and review its team and advisory usage estimate before dispatch.
 
-<details>
-<summary>Use the skill in other projects</summary>
+Inside this checkout, `/tiny-factory` runs the skill from your working tree. If you also install the plugin below, `/tiny-factory:tiny-factory` runs the installed copy instead.
 
-**Claude Code plugin.** The repository is its own plugin marketplace. The command is `/tiny-factory:tiny-factory`.
+### Use Tiny Factory across projects in Claude Code
+
+The repository is its own plugin marketplace. Run these two commands once per machine:
 
 ```sh
 claude plugin marketplace add kazooie64/tiny-factory
 claude plugin install tiny-factory@tiny-factory
 ```
 
-Install Tiny Factory once and turn on auto-update under `/plugin` → Marketplaces. Once an update is installed, new conversations use it automatically. Each merge to `main` is an update, including merges that only change docs.
+Turn on auto-update under `/plugin` → Marketplaces. Then open Claude Code in any project and run `/tiny-factory:tiny-factory Estimate a CSV export work order`. Once an update is installed, new conversations use it automatically. Each merge to `main` is an update, including merges that only change docs. Local usage recording needs Python 3.
 
-**An existing conversation still uses the old version.** Run `/tiny-factory:tiny-factory` again in that conversation to load the updated skill and helpers.
+<details>
+<summary>An existing conversation or an older copy still shows the old skill</summary>
 
-**Manual copy.** Copy the whole skill folder into the matching `.agents/skills/` or `.claude/skills/` directory in your other checkout. For user-wide access, use `~/.agents/skills/` for Codex or `~/.claude/skills/` for Claude Code. [Codex skill discovery](https://developers.openai.com/codex/skills#where-to-save-skills) · [Claude Code skill locations](https://code.claude.com/docs/en/skills#choose-where-skills-load)
+A conversation that was already open when the update arrived may still use the previous version. The next new conversation gets the update. To refresh an existing conversation, run `/tiny-factory:tiny-factory` again in it.
+
+If you copied the skill into `~/.claude/skills/` or uploaded it to claude.ai earlier, remove that copy so the plugin is the only Tiny Factory skill Claude finds.
 
 </details>
 
-[Claude setup notes](CLAUDE.md) · [Tool-neutral agent briefs](agents/README.md)
+<details>
+<summary>Copy the skill manually instead</summary>
+
+Copy the whole skill folder into the matching `.agents/skills/` or `.claude/skills/` directory in your other checkout. For user-wide access, use `~/.agents/skills/` for Codex or `~/.claude/skills/` for Claude Code. A copy doesn't update itself. [Codex skill discovery](https://developers.openai.com/codex/skills#where-to-save-skills) · [Claude Code skill locations](https://code.claude.com/docs/en/skills#choose-where-skills-load)
+
+</details>
+
+[Claude Code notes](CLAUDE.md) · [Tool-neutral agent briefs](agents/README.md) · [Knowledge from real runs](knowledge/README.md)
 
 ## Keep a knowledge base with a curator
 
@@ -66,7 +77,7 @@ Choose the lead and the jobs, models and effort for your 3–5 members. This exa
 2. **Find a reusable lesson.** The lead saves one short handoff per member, including successful ones, plus gap flags, failed checks and human corrections. The curator reads a batch and verifies proposed changes against the sources you choose.
 3. **Use it next time.** You approve individual edits. The lead or maintainer applies them to your chosen knowledge base, from a project wiki or field notebook to a story bible. Future briefs use the approved entries.
 
-To try it, tell the lead “Enable curation for this project. Use my observing handbook as the knowledge base and show me proposed edits after the next three runs.” By default, handoffs live in `~/.tiny-factory/knowledge/<collection>/inbox/`, suggested edits in `proposals/`, and approved notes in `kb/`. You can point the lead to an existing destination during setup. [Curator setup and storage](docs/knowledge-curator.md) · [Still diagram](docs/knowledge-loop.png)
+To try it, tell the lead “Enable curation for this project. Use my observing handbook as the knowledge base and show me proposed edits after the next three runs.” By default, handoffs live in `~/.tiny-factory/knowledge/<collection>/inbox/`, suggested edits in `proposals/`, and approved notes in `kb/`. You can point the lead to an existing destination during setup. Approved lessons from runs on this repository itself live in [knowledge/](knowledge/README.md). [Curator setup and storage](docs/knowledge-curator.md) · [Still diagram](docs/knowledge-loop.png)
 
 ## Help improve the token estimates
 
