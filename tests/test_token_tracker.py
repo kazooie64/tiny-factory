@@ -113,6 +113,29 @@ class TokenTrackerTests(unittest.TestCase):
             self.assertIsNone(partial["actual_tokens"])
             self.assertEqual(partial["observed_tokens"], 150)
 
+    def test_finish_reports_a_stale_lock_and_replaces_a_leftover_temp_file(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, clear=True):
+            root = Path(directory)
+            start_args = SimpleNamespace(
+                runtime="claude-code", model="claude-opus-5-5", family="claude", effort="high",
+                members=3, reading="60000", estimate="265500",
+            )
+            with patch.object(log_factory_run, "LOCAL_RUNS", root), patch("sys.stdout", new_callable=io.StringIO):
+                log_factory_run.start(start_args)
+                record = next(root.glob("*.csv"))
+                finish_args = SimpleNamespace(
+                    record=record, measurement="partial", observed="350000", cached_input="", retries="0",
+                )
+                record.with_suffix(".lock").touch()
+                with self.assertRaisesRegex(ValueError, "stale lock"):
+                    log_factory_run.finish(finish_args)
+                record.with_suffix(".lock").unlink()
+                record.with_suffix(".tmp").write_text("partial write", encoding="utf-8")
+                log_factory_run.finish(finish_args)
+                self.assertEqual(log_factory_run.load_record(record)["observed_tokens"], "350000")
+                self.assertFalse(record.with_suffix(".tmp").exists())
+                self.assertFalse(record.with_suffix(".lock").exists())
+
     def test_local_run_shares_only_after_opt_in_and_accepts_one_report(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, clear=True):
             root = Path(directory)
