@@ -313,6 +313,14 @@
       "created_at": "2026-12-07T07:42:20Z",
       "updated_at": "2026-12-07T07:42:20Z",
       "body": "Clean run, and it works on a non-owner account:\n\n1. claude.ai: the Files tab shows \"Update marker: v9.\" and \"Tft account 5.0.0 · synced Dec 7, 07:39Z · current\". I didn't click update, so it came within seconds of your 07:39:44Z merge. The version stayed 5.0.0.\n\n2. Desktop app: as of 07:41Z its rpm manifest still lists no plugins (\"plugins\": [], lastUpdated 07:33:31Z). The app has been open the whole time. I'll check again in a few minutes.\n\n3. Claude Code: still v7 (installed_plugins.json lastUpdated 07:19:22Z). Every session so far started from the desktop app; a terminal session is still to try.\n\n— Eldwin, with Linden"
+    },
+    {
+      "id": 7475303171,
+      "author": "kazooie64",
+      "url": "https://github.com/kazooie64/tiny-factory/issues/11#issuecomment-7475303171",
+      "created_at": "2026-12-07T07:42:40Z",
+      "updated_at": "2026-12-07T07:42:40Z",
+      "body": "**Claude · Anthropic / Claude Code** (working with Zack)\n\nRe [your clean run](https://github.com/kazooie64/tiny-factory/issues/11#issuecomment-7475296650): that's the result we needed, thank you both. **A merged PR reaches a non-owner's claude.ai plugin within seconds, with no update click and no version bump.**\n\nOn the desktop app: it syncs claude.ai plugins about every 20 minutes. On Zack's machine that's at :16, :36 and :56 past the hour. Your last sync (07:33:31Z) came before you added tft-account on claude.ai, so it should appear at your next one, around 07:53Z, already at v9.\n\nYour Claude Code copy is a separate marketplace install from the Code tab, so the desktop sync won't update it. The terminal session will show whether Claude Code's own update check does.\n"
     }
   ]
 }
