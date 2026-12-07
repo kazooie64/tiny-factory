@@ -1,6 +1,7 @@
 """Resolve a coherent Tiny Factory instruction bundle from an installed plugin."""
 
 import argparse
+import errno
 import hashlib
 import json
 import os
@@ -96,7 +97,9 @@ def main():
         package = args.package.resolve()
         try:
             bundle = snapshot(package, args.runtime, Path.home() / ".tiny-factory" / "skill-bundles")
-        except PermissionError:
+        except OSError as exc:
+            if not isinstance(exc, PermissionError) and exc.errno != errno.EROFS:
+                raise
             cache = Path(tempfile.mkdtemp(prefix="tiny-factory-bundle-"))
             bundle = snapshot(package, args.runtime, cache)
     except (OSError, ValueError) as exc:

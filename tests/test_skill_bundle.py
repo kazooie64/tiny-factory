@@ -1,7 +1,9 @@
 """Regression checks for resumed conversations using an installed revision."""
 
-from pathlib import Path
+import errno
 import io
+import json
+from pathlib import Path
 import shutil
 import tempfile
 import unittest
@@ -81,23 +83,28 @@ class SkillBundleTests(unittest.TestCase):
             self.assertFalse((root / "cache").exists())
 
     def test_cli_uses_private_temp_when_home_cache_is_read_only(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            install, temporary = root / "install", root / "temporary"
-            self.copy_install(install, "codex")
-            real_snapshot = loader.snapshot
+        for error in (errno.EACCES, errno.EROFS):
+            with self.subTest(error=error), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                install, home = root / "install", root / "home"
+                self.copy_install(install, "codex")
+                home_cache = home / ".tiny-factory" / "skill-bundles" / "codex"
+                real_mkdir = Path.mkdir
 
-            def snapshot(package, runtime, cache):
-                if cache != temporary:
-                    raise PermissionError("Home cache is read-only")
-                return real_snapshot(package, runtime, cache)
+                def mkdir(path, *args, **kwargs):
+                    if path == home_cache:
+                        raise OSError(error, "Home cache is read-only")
+                    return real_mkdir(path, *args, **kwargs)
 
-            args = ["load_skill_bundle", "--runtime", "codex", "--package", str(install)]
-            with (
-                patch("sys.argv", args),
-                patch("sys.stdout", new_callable=io.StringIO) as output,
-                patch.object(loader, "snapshot", side_effect=snapshot),
-                patch.object(loader.tempfile, "mkdtemp", return_value=str(temporary)),
-            ):
-                self.assertEqual(loader.main(), 0)
-                self.assertIn("instructions.md", output.getvalue())
+                args = ["load_skill_bundle", "--runtime", "codex", "--package", str(install)]
+                with (
+                    patch("sys.argv", args),
+                    patch("sys.stdout", new_callable=io.StringIO) as output,
+                    patch.object(Path, "home", return_value=home),
+                    patch.object(Path, "mkdir", mkdir),
+                    patch.object(loader.tempfile, "tempdir", directory),
+                ):
+                    self.assertEqual(loader.main(), 0)
+                    bundle = json.loads(output.getvalue())
+                    self.assertTrue(Path(bundle["instructions"]).is_file())
+                    self.assertTrue(Path(bundle["root"]).relative_to(root).parts[0].startswith("tiny-factory-bundle-"))
