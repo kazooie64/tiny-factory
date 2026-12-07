@@ -1,6 +1,7 @@
 """Regression checks for resumed conversations using an installed revision."""
 
 from pathlib import Path
+import io
 import shutil
 import tempfile
 import unittest
@@ -78,3 +79,25 @@ class SkillBundleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "complete installed Tiny Factory bundle"):
                 loader.snapshot(install, "claude", root / "cache")
             self.assertFalse((root / "cache").exists())
+
+    def test_cli_uses_private_temp_when_home_cache_is_read_only(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            install, temporary = root / "install", root / "temporary"
+            self.copy_install(install, "codex")
+            real_snapshot = loader.snapshot
+
+            def snapshot(package, runtime, cache):
+                if cache != temporary:
+                    raise PermissionError("Home cache is read-only")
+                return real_snapshot(package, runtime, cache)
+
+            args = ["load_skill_bundle", "--runtime", "codex", "--package", str(install)]
+            with (
+                patch("sys.argv", args),
+                patch("sys.stdout", new_callable=io.StringIO) as output,
+                patch.object(loader, "snapshot", side_effect=snapshot),
+                patch.object(loader.tempfile, "mkdtemp", return_value=str(temporary)),
+            ):
+                self.assertEqual(loader.main(), 0)
+                self.assertIn("instructions.md", output.getvalue())

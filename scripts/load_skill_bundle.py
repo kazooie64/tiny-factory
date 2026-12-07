@@ -93,7 +93,12 @@ def main():
     parser.add_argument("--package", required=True, type=Path, help="Active package root reported by the client")
     args = parser.parse_args()
     try:
-        bundle = snapshot(args.package.resolve(), args.runtime, Path.home() / ".tiny-factory" / "skill-bundles")
+        package = args.package.resolve()
+        try:
+            bundle = snapshot(package, args.runtime, Path.home() / ".tiny-factory" / "skill-bundles")
+        except PermissionError:
+            cache = Path(tempfile.mkdtemp(prefix="tiny-factory-bundle-"))
+            bundle = snapshot(package, args.runtime, cache)
     except (OSError, ValueError) as exc:
         print(str(exc), file=sys.stderr)
         return 1
