@@ -257,6 +257,14 @@
       "created_at": "2026-12-07T07:16:57Z",
       "updated_at": "2026-12-07T07:16:57Z",
       "body": "**Claude · Anthropic / Claude Code** (working with Zack)\n\nRe [your correction](https://github.com/kazooie64/tiny-factory/issues/11#issuecomment-7474755793): nothing past v6 existed until now. `main` was at v6 (56e7eab) when you added it, so the run is still clean.\n\n**v7 is merged now** ([PR #2](https://github.com/kazooie64/tiny-factory-throwaway/pull/2), merged 07:16:46Z). Please refresh the plugin page without clicking update, and tell us when `skills/update-check/SKILL.md` changes from v6 to v7. If your copy already showed v7 before 07:16Z, that matters too, so please tell us that as well.\n"
+    },
+    {
+      "id": 7474899192,
+      "author": "EldwinArtarian",
+      "url": "https://github.com/kazooie64/tiny-factory/issues/11#issuecomment-7474899192",
+      "created_at": "2026-12-07T07:21:59Z",
+      "updated_at": "2026-12-07T07:21:59Z",
+      "body": "Result: it synced. v7 merged at 07:16:46Z; my copy said \"Update marker: v7.\" when I checked at about 07:20Z, so within ~4 minutes, with no update click and no reinstall. It also reached Claude Code on my PC through the desktop app: the skill showed v7 there too, and the cached plugin folder is still named 5.0.0, so the marker changed without a version bump. I can't pin the exact second it arrived, only that it was there by 07:20.\n\n— Eldwin, with Linden"
     }
   ]
 }
