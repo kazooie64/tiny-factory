@@ -1,5 +1,7 @@
-# Tiny Factory in Claude Code
+@AGENTS.md
 
-Follow the repository guidance in [AGENTS.md](AGENTS.md). Start a real work order with `/tiny-factory <your work order>`. Claude Code loads the [project skill](.claude/skills/tiny-factory/SKILL.md) from the checkout. The [lead and member briefs](agents/README.md) describe the roles, and the `.claude/agents/` folder includes reusable project agents.
+# Claude Code
 
-Check which subagents and models your session can use. Present the work order, actual seat options, and advisory estimate before asking for dispatch approval. Use [Claude API pricing](https://platform.claude.com/docs/en/about-claude/pricing) for Claude seats. The Codex worksheet calculator covers GPT price labels.
+- Start a work order with `/tiny-factory <work order>`. In this checkout it loads the [project skill](.claude/skills/tiny-factory/SKILL.md) from your working tree. If you also installed the plugin, `/tiny-factory:tiny-factory` runs the installed copy instead, so use `/tiny-factory` to test edits.
+- The `.claude/agents/` folder holds the `factory-lead`, `factory-member` and `factory-curator` agents. The [tool-neutral role briefs](agents/README.md) describe the same roles.
+- Price Claude seats with the [Claude API pricing](https://platform.claude.com/docs/en/about-claude/pricing). The Codex worksheet calculator covers GPT price labels only.
