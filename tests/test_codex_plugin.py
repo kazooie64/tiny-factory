@@ -27,7 +27,7 @@ class CodexPluginTests(unittest.TestCase):
 
     def test_skill_guides_resolve_inside_the_package(self):
         skill = ROOT / ".agents/skills/tiny-factory"
-        guides = [skill / "SKILL.md", *sorted((skill / "references").glob("*.md"))]
+        guides = [skill / "SKILL.md", skill / "instructions.md", *sorted((skill / "references").glob("*.md"))]
         for guide in guides:
             for target in re.findall(r"\[[^\]]*\]\(([^)]+)\)", guide.read_text(encoding="utf-8")):
                 path = target.split("#", 1)[0]

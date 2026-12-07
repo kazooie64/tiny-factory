@@ -41,7 +41,8 @@ class ClaudePluginTests(unittest.TestCase):
             self.assertRegex(text, r"\A---\nname: [\w-]+\n")
 
     def test_relative_links_resolve_inside_the_installed_copy(self):
-        files = [ROOT / ".claude" / "skills" / "tiny-factory" / "SKILL.md"]
+        skill = ROOT / ".claude" / "skills" / "tiny-factory"
+        files = [skill / "SKILL.md", skill / "instructions.md"]
         files += sorted((ROOT / ".claude" / "agents").glob("*.md"))
         for file in files:
             for target in LINK.findall(file.read_text(encoding="utf-8")):

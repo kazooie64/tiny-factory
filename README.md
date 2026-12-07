@@ -47,7 +47,7 @@ Turn on auto-update under `/plugin` → Marketplaces. Then open Claude Code in a
 <details>
 <summary>An existing conversation or an older copy still shows the old skill</summary>
 
-A conversation that was already open when the update arrived may still use the previous version. The next new conversation gets the update. To refresh an existing conversation, run `/tiny-factory:tiny-factory` again in it.
+Tiny Factory rereads the installed workflow on each factory turn once the update has landed. The first upgrade to this behavior needs one new skill invocation in conversations that used an older copy. A turn started before the client installs an update can still use the previous bundle. The installed skill uses Python 3 and the Claude Code CLI to resolve its bundle.
 
 If you copied the skill into `~/.claude/skills/` or uploaded it to claude.ai earlier, remove that copy so the plugin is the only Tiny Factory skill Claude finds.
 
@@ -67,7 +67,7 @@ Open Codex in any project and select `$tiny-factory:tiny-factory` in the skill p
 <details>
 <summary>An existing conversation or personal copy still shows the old skill</summary>
 
-In a conversation that already used Tiny Factory, select `$tiny-factory:tiny-factory` again to load the latest instructions. The earlier instructions remain in the conversation history. If you previously copied or customized the skill, the unqualified `$tiny-factory` can still select your personal copy. Keep your edits and choose the marketplace entry to use automatic updates.
+Tiny Factory rereads the installed workflow on each factory turn once the update has landed. The first upgrade to this behavior needs one new skill invocation in conversations that used an older copy. A turn started before the client installs an update can still use the previous bundle. The installed skill uses Python 3. If you previously copied or customized the skill, use the qualified marketplace entry for automatic updates.
 
 Tested with the Windows Codex CLI and its app-server in an unrelated project. [Update test and compatibility notes](docs/codex-plugin-updates.md)
 

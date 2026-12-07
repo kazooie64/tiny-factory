@@ -2,7 +2,15 @@
 
 The repository is a Git marketplace with one plugin. The marketplace entry packages the root so the Codex skill, calculator, forecast fixtures, curator guide and tracker ship together. A checkout and a marketplace install use the same skill source in `.agents/skills/tiny-factory/`. The marketplace follows the configured Git branch. A merged skill or helper change needs no separate release or version bump. The CLI may display the installed package version as `local`.
 
-## What the update test exercised
+## Refreshing an open conversation
+
+The installed skill is a stable entry point. On each factory turn it resolves its installed package and reads the current workflow. Codex uses the installed skill path from its own picker. Claude Code selects the active package from `claude plugin list --json`. The Python loader makes a content-addressed local snapshot under `~/.tiny-factory/skill-bundles/`, so the instructions, helpers and role briefs for that turn share one revision. The lead passes the worker and curator briefs at dispatch. Claude Code's curator agent keeps its read-only tool list.
+
+The first upgrade from the old full-text skill requires reselecting it once in an existing conversation. The stable entry point can then resolve subsequent installed revisions. It follows the installed package, so while the client's background download is still pending the last installed bundle is eligible. An explicit refresh before a CLI launch can close that window. Desktop and compacted-conversation pickup are still pending verification. [Windows experiments and tradeoffs](https://github.com/kazooie64/tiny-factory/issues/17)
+
+In the Windows Claude Code probe, desktop-started sessions skipped the CLI updater. The test did not establish whether the desktop app installs plugin updates itself. The loader can pick up a revision only after the client installs it. [Claude Code test notes](https://github.com/kazooie64/tiny-factory/issues/17#issuecomment-7471474033)
+
+## What the original marketplace update test exercised
 
 On Windows with Codex CLI 0.172.0, the test registered an isolated Git marketplace served over loopback and installed the plugin into an empty `CODEX_HOME`. The working project was an unrelated empty directory. Both revisions had distinguishable skill instructions and an executable Python helper. A local test endpoint captured the skill text Codex sent for each turn, so the check used no model credits.
 
