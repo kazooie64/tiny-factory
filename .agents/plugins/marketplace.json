@@ -1,0 +1,10 @@
+{
+  "name": "tiny-factory",
+  "interface": { "displayName": "Tiny Factory" },
+  "plugins": [
+    {
+      "name": "tiny-factory",
+      "source": { "source": "local", "path": "./" }
+    }
+  ]
+}

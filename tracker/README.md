@@ -11,7 +11,7 @@ To opt into automatic public submissions, sign in to GitHub CLI and start your c
 <details>
 <summary>Commands used by the skill</summary>
 
-Run the tracker commands from the Tiny Factory checkout. For a copied skill, use the checkout pointed to by `TINY_FACTORY_TRACKER_ROOT`. If the linked guide is unavailable, read `tracker/README.md` there. If neither checkout is available, report that tracking is unavailable and continue.
+Run the tracker commands with the parent of this guide’s `tracker/` directory as the working directory. The Codex marketplace install includes that directory and the scripts, so you can run them from the installed package while doing the work order in another project. For a standalone skill copy, use the checkout pointed to by `TINY_FACTORY_TRACKER_ROOT`. If the guide and scripts are unavailable, report that tracking is unavailable and continue.
 
 After the user approves dispatch and before launching any work, run `start` once. Replace the example settings with the active runtime, public lead model ID and effort, worker count (0 for solo), selected reading estimate, and estimated factory tokens. Omit unknown numeric estimates. Remember the returned CSV path and reuse it across retries.
 

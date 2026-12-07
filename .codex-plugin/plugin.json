@@ -1,0 +1,7 @@
+{
+  "name": "tiny-factory",
+  "description": "Estimate a Tiny Factory work order, delegate to the chosen Codex seats, and review the results.",
+  "skills": "./.agents/skills/",
+  "homepage": "https://github.com/kazooie64/tiny-factory",
+  "license": "MIT"
+}

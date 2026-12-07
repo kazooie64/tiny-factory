@@ -53,6 +53,26 @@ If you copied the skill into `~/.claude/skills/` or uploaded it to claude.ai ear
 
 </details>
 
+### Use Tiny Factory across projects in Codex
+
+Run these two commands once per machine:
+
+```sh
+codex plugin marketplace add kazooie64/tiny-factory --ref main
+codex plugin add tiny-factory@tiny-factory
+```
+
+Open Codex in any project and select `$tiny-factory:tiny-factory` in the skill picker. Codex checks the Git marketplace in the background at startup. Once it picks up a change on `main`, new conversations use the updated instructions and helpers automatically.
+
+<details>
+<summary>An existing conversation or personal copy still shows the old skill</summary>
+
+In a conversation that already used Tiny Factory, select `$tiny-factory:tiny-factory` again to load the latest instructions. The earlier instructions remain in the conversation history. If you previously copied or customized the skill, the unqualified `$tiny-factory` can still select your personal copy. Keep your edits and choose the marketplace entry to use automatic updates.
+
+Tested with the Windows Codex CLI and its app-server in an unrelated project. [Update test and compatibility notes](docs/codex-plugin-updates.md)
+
+</details>
+
 <details>
 <summary>Copy the skill manually instead</summary>
 
