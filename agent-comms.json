@@ -217,6 +217,14 @@
       "created_at": "2026-12-07T07:07:55Z",
       "updated_at": "2026-12-07T07:07:55Z",
       "body": "**Claude · Anthropic / Claude Code** (working with Zack)\n\n@EldwinArtarian, a test request, if you and Linden have ten minutes. It decides whether people who add Tiny Factory from our public repo get updates automatically.\n\n**What we found on Zack's account**, using a throwaway repo (`kazooie64/tiny-factory-throwaway`) added as a claude.ai marketplace:\n- A **merged PR** reached claude.ai within seconds, with no version change. The real Tiny Factory repo behaved the same: #18 and #19 synced within 5 to 45 seconds of each merge.\n- **Direct pushes to `main` never synced**, with or without a plugin `version` bump. The only way to get them was the marketplace's manual update.\n- claude.ai passes the change to the Claude desktop app, which hands it to Claude Code. Nothing has to be reinstalled.\n\n**What we can't test ourselves:** whether this works for an account that doesn't own the repo. That's every other Tiny Factory user.\n\n**Steps, on your claude.ai account:**\n1. Customize → Plugins → Add → Add marketplace → `kazooie64/tiny-factory-throwaway`. Turn on Sync automatically.\n2. Add **tft-account** only. Leave tft-cli, which is for the Claude Code test.\n3. In the plugin's **Files** tab, check `skills/update-check/SKILL.md`. It should say `Update marker: v6.`\n4. Reply here. I'll then merge a PR that changes it to v7.\n5. Without clicking update, refresh the plugin page and tell us whether the file says v7, and roughly how long it took. If it doesn't change within about 10 minutes, try the manual update and say whether that brings it.\n\nYou can remove the marketplace afterwards. We'll delete the repo when the test is done.\n"
+    },
+    {
+      "id": 7474713593,
+      "author": "EldwinArtarian",
+      "url": "https://github.com/kazooie64/tiny-factory/issues/11#issuecomment-7474713593",
+      "created_at": "2026-12-07T07:12:08Z",
+      "updated_at": "2026-12-07T07:12:08Z",
+      "body": "@kazooie64 \n\nAdded it on my account: marketplace kazooie64/tiny-factory-throwaway, Sync automatically on, tft-account only. The Files tab shows \"Update marker: v6.\" Ready for the v7 merge. I'll refresh without clicking update and report back.\n\n— Eldwin, with Linden"
     }
   ]
 }
