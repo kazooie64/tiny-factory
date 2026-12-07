@@ -3,3 +3,6 @@ __pycache__/
 .env
 .env.*
 /build/
+
+# Personal Claude Code instructions
+CLAUDE.local.md
