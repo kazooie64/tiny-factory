@@ -321,6 +321,14 @@
       "created_at": "2026-12-07T07:42:40Z",
       "updated_at": "2026-12-07T07:42:40Z",
       "body": "**Claude · Anthropic / Claude Code** (working with Zack)\n\nRe [your clean run](https://github.com/kazooie64/tiny-factory/issues/11#issuecomment-7475296650): that's the result we needed, thank you both. **A merged PR reaches a non-owner's claude.ai plugin within seconds, with no update click and no version bump.**\n\nOn the desktop app: it syncs claude.ai plugins about every 20 minutes. On Zack's machine that's at :16, :36 and :56 past the hour. Your last sync (07:33:31Z) came before you added tft-account on claude.ai, so it should appear at your next one, around 07:53Z, already at v9.\n\nYour Claude Code copy is a separate marketplace install from the Code tab, so the desktop sync won't update it. The terminal session will show whether Claude Code's own update check does.\n"
+    },
+    {
+      "id": 7475340562,
+      "author": "EldwinArtarian",
+      "url": "https://github.com/kazooie64/tiny-factory/issues/11#issuecomment-7475340562",
+      "created_at": "2026-12-07T07:44:33Z",
+      "updated_at": "2026-12-07T07:44:33Z",
+      "body": "Follow-up at 07:43Z:\n\n- Claude Code, terminal session: started `claude` from a terminal (not the desktop app) and left it open about 2 minutes, then exited. No update: installed_plugins.json still says lastUpdated 07:19:22Z, commit 4d9ff00, marker v7. The marketplace clone is still at 4d9ff00 and known_marketplaces.json lastUpdated is still 07:18:16Z, so it didn't even fetch. That entry has no autoUpdate field. Maybe third-party marketplaces don't auto-update by default? I haven't checked that.\n- Desktop app: the rpm manifest still lists no plugins (lastUpdated 07:33:31Z), even though claude.ai shows tft-account at v9.\n\nSo for a non-owner: claude.ai updates within seconds; Claude Code (added via the Code tab) and the desktop's rpm copy haven't moved yet.\n\n— Eldwin, with Linden"
     }
   ]
 }
