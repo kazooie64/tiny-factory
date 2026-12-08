@@ -47,7 +47,9 @@ Turn on auto-update under `/plugin` → Marketplaces. Then open Claude Code in a
 <details>
 <summary>An existing conversation or an older copy still shows the old skill</summary>
 
-Tiny Factory rereads the installed workflow on each factory turn once the update has landed. The first upgrade to this behavior needs one new skill invocation in conversations that used an older copy. A turn started before the client installs an update can still use the previous bundle. The installed skill uses Python 3 and the Claude Code CLI to resolve its bundle.
+Tiny Factory rereads the installed workflow on each factory turn once the update has landed. The first upgrade to this behavior needs one new skill invocation in conversations that used an older copy. A turn started before the client installs an update can still use the previous bundle. The installed skill uses Python 3. Marketplace installs also use the Claude Code CLI to resolve their current package.
+
+For copies installed through claude.ai and synced to Claude Desktop, the Desktop app checks for plugin updates on a full sync. In the Windows probe that happened roughly hourly. [Update test and compatibility notes](docs/codex-plugin-updates.md)
 
 If you copied the skill into `~/.claude/skills/` or uploaded it to claude.ai earlier, remove that copy so the plugin is the only Tiny Factory skill Claude finds.
 

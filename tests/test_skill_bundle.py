@@ -82,6 +82,29 @@ class SkillBundleTests(unittest.TestCase):
                 loader.snapshot(install, "claude", root / "cache")
             self.assertFalse((root / "cache").exists())
 
+    def test_in_place_rewrite_retries_without_mixing_revisions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            install = Path(directory) / "desktop"
+            self.copy_install(install, "claude")
+            lead, member = Path("agents/lead.md"), Path("agents/member.md")
+            read_bytes = Path.read_bytes
+            rewritten = False
+
+            def rewrite_after_read(file):
+                nonlocal rewritten
+                content = read_bytes(file)
+                if not rewritten and file == install / lead:
+                    rewritten = True
+                    (install / lead).write_bytes(b"New lead brief")
+                    (install / member).write_bytes(b"New member brief")
+                return content
+
+            with patch.object(Path, "read_bytes", rewrite_after_read):
+                bundle = loader.read_bundle(install, "claude")
+            self.assertTrue(rewritten)
+            self.assertEqual(bundle[lead], b"New lead brief")
+            self.assertEqual(bundle[member], b"New member brief")
+
     def test_cli_uses_private_temp_when_home_cache_is_read_only(self):
         for error in (errno.EACCES, errno.EROFS):
             with self.subTest(error=error), tempfile.TemporaryDirectory() as directory:

@@ -106,9 +106,12 @@ class ClaudeInstallSelectorTests(unittest.TestCase):
         skill = ROOT / ".claude/skills/tiny-factory/SKILL.md"
         cls.selector = re.search(r"```python\n(.*?)\n```", skill.read_text(encoding="utf-8"), re.S).group(1)
 
-    def run_selector(self, records):
+    def run_selector(self, records, base=None):
+        args = [sys.executable, "-c", self.selector]
+        if base is not None:
+            args.append(str(base))
         return subprocess.run(
-            [sys.executable, "-c", self.selector], input=json.dumps(records),
+            args, input=json.dumps(records),
             encoding="utf-8", capture_output=True, check=False,
         )
 
@@ -120,46 +123,70 @@ class ClaudeInstallSelectorTests(unittest.TestCase):
             "enabled": enabled, "projectEnabled": project_enabled, "installPath": str(install),
         }
 
-    def assert_selected(self, records, chosen):
-        result = self.run_selector(records)
+    def assert_selected(self, records, path, base=None):
+        result = self.run_selector(records, base)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), chosen["installPath"])
+        self.assertEqual(result.stdout.strip(), str(path))
 
-    def test_synced_install_resolves_each_desktop_generation(self):
-        for generation in ("tiny-factory~g1", "tiny-factory~g2", "同期/tiny-factory~g3"):
-            with self.subTest(generation=generation):
-                synced = self.record("synced", generation)
-                del synced["projectEnabled"]
-                self.assert_selected([synced], synced)
+    def make_loaded_skill(self, package, skill_path=".claude/skills/tiny-factory"):
+        base = package / skill_path
+        (package / ".claude-plugin").mkdir(parents=True)
+        (package / ".claude-plugin/plugin.json").write_text('{"name":"tiny-factory"}', encoding="utf-8")
+        (package / "scripts").mkdir()
+        (package / "scripts/load_skill_bundle.py").touch()
+        base.mkdir(parents=True)
+        (base / "SKILL.md").touch()
+        return base
 
-    def test_project_and_local_then_user_then_synced(self):
-        synced = self.record("synced", "desktop")
+    def test_desktop_uses_its_loaded_package_over_stale_synced_cli_record(self):
+        stale = self.record("synced", "tiny-factory~g1")
+        del stale["projectEnabled"]
+        with tempfile.TemporaryDirectory() as directory:
+            rpm = Path(directory).resolve() / "rpm/同期"
+            for index, layout in enumerate((".claude/skills/tiny-factory", "skills/tiny-factory")):
+                with self.subTest(layout=layout):
+                    package = rpm / f"plugin_probe_{index}"
+                    base = self.make_loaded_skill(package, layout)
+                    self.assert_selected([stale], package, base)
+                    self.assert_selected([], package, base)
+
+    def test_project_and_local_then_user_then_loaded_desktop_install(self):
         user = self.record("user", "user")
         disabled = self.record("project", "disabled", enabled=False, project_enabled=True)
         inactive = self.record("local", "inactive")
-        self.assert_selected([synced, inactive, disabled], synced)
-        self.assert_selected([synced, inactive, user], user)
-        for scope in ("project", "local"):
-            with self.subTest(scope=scope):
-                active = self.record(scope, "active", project_enabled=True)
-                self.assert_selected([synced, user, active], active)
+        with tempfile.TemporaryDirectory() as directory:
+            package = Path(directory).resolve() / "desktop"
+            base = self.make_loaded_skill(package)
+            self.assert_selected([inactive, disabled], package, base)
+            self.assert_selected([inactive, user], user["installPath"], base)
+            for scope in ("project", "local"):
+                with self.subTest(scope=scope):
+                    active = self.record(scope, "active", project_enabled=True)
+                    self.assert_selected([user, active], active["installPath"], base)
 
     def test_ambiguous_scope_stops_without_falling_back(self):
-        synced = self.record("synced", "desktop")
         project = self.record("project", "project", project_enabled=True)
         local = self.record("local", "local", project_enabled=True)
-        result = self.run_selector([synced, project, local])
+        with tempfile.TemporaryDirectory() as directory:
+            base = self.make_loaded_skill(Path(directory).resolve() / "desktop")
+            result = self.run_selector([project, local], base)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Multiple active", result.stderr)
         self.assertEqual(result.stdout, "")
 
-    def test_disabled_or_unrelated_desktop_plugin_does_not_match(self):
-        disabled = self.record("synced", "disabled", enabled=False)
-        unrelated = self.record("synced", "unrelated")
-        unrelated["id"] = "another-plugin@synced"
-        result = self.run_selector([disabled, unrelated])
+    def test_stale_synced_record_without_loaded_base_is_rejected(self):
+        result = self.run_selector([self.record("synced", "stale")])
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("No enabled Tiny Factory install", result.stderr)
+        self.assertIn("No enabled Tiny Factory marketplace install", result.stderr)
+
+    def test_loaded_base_from_another_plugin_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            package = Path(directory).resolve() / "other"
+            base = self.make_loaded_skill(package)
+            (package / ".claude-plugin/plugin.json").write_text('{"name":"other"}', encoding="utf-8")
+            result = self.run_selector([], base)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("different plugin", result.stderr)
 
 
 if __name__ == "__main__":
