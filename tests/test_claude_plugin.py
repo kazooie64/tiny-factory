@@ -2,6 +2,9 @@
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -95,6 +98,68 @@ class ClaudePluginTests(unittest.TestCase):
                 sources = re.search(r"^sources: \[(.*)\]$", front, re.M).group(1)
                 for source in filter(None, (s.strip() for s in sources.split(","))):
                     self.assertTrue((ROOT / source).exists(), source)
+
+
+class ClaudeInstallSelectorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        skill = ROOT / ".claude/skills/tiny-factory/SKILL.md"
+        cls.selector = re.search(r"```python\n(.*?)\n```", skill.read_text(encoding="utf-8"), re.S).group(1)
+
+    def run_selector(self, records):
+        return subprocess.run(
+            [sys.executable, "-c", self.selector], input=json.dumps(records),
+            encoding="utf-8", capture_output=True, check=False,
+        )
+
+    def record(self, scope, folder, *, enabled=True, project_enabled=False):
+        install = Path(tempfile.gettempdir()).resolve() / folder
+        marketplace = "synced" if scope == "synced" else "tiny-factory"
+        return {
+            "id": f"tiny-factory@{marketplace}", "scope": scope,
+            "enabled": enabled, "projectEnabled": project_enabled, "installPath": str(install),
+        }
+
+    def assert_selected(self, records, chosen):
+        result = self.run_selector(records)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), chosen["installPath"])
+
+    def test_synced_install_resolves_each_desktop_generation(self):
+        for generation in ("tiny-factory~g1", "tiny-factory~g2", "同期/tiny-factory~g3"):
+            with self.subTest(generation=generation):
+                synced = self.record("synced", generation)
+                del synced["projectEnabled"]
+                self.assert_selected([synced], synced)
+
+    def test_project_and_local_then_user_then_synced(self):
+        synced = self.record("synced", "desktop")
+        user = self.record("user", "user")
+        disabled = self.record("project", "disabled", enabled=False, project_enabled=True)
+        inactive = self.record("local", "inactive")
+        self.assert_selected([synced, inactive, disabled], synced)
+        self.assert_selected([synced, inactive, user], user)
+        for scope in ("project", "local"):
+            with self.subTest(scope=scope):
+                active = self.record(scope, "active", project_enabled=True)
+                self.assert_selected([synced, user, active], active)
+
+    def test_ambiguous_scope_stops_without_falling_back(self):
+        synced = self.record("synced", "desktop")
+        project = self.record("project", "project", project_enabled=True)
+        local = self.record("local", "local", project_enabled=True)
+        result = self.run_selector([synced, project, local])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Multiple active", result.stderr)
+        self.assertEqual(result.stdout, "")
+
+    def test_disabled_or_unrelated_desktop_plugin_does_not_match(self):
+        disabled = self.record("synced", "disabled", enabled=False)
+        unrelated = self.record("synced", "unrelated")
+        unrelated["id"] = "another-plugin@synced"
+        result = self.run_selector([disabled, unrelated])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("No enabled Tiny Factory install", result.stderr)
 
 
 if __name__ == "__main__":

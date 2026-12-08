@@ -8,7 +8,9 @@ The installed skill is a stable entry point. On each factory turn it resolves it
 
 The first upgrade from the old full-text skill requires reselecting it once in an existing conversation. The stable entry point can then resolve subsequent installed revisions. It follows the installed package, so while the client's background download is still pending the last installed bundle is eligible. An explicit refresh before a CLI launch can close that window. Desktop and compacted-conversation pickup are still pending verification. [Windows experiments and tradeoffs](https://github.com/kazooie64/tiny-factory/issues/17)
 
-In the Windows Claude Code probe, desktop-started sessions skipped the CLI updater. The test did not establish whether the desktop app installs plugin updates itself. The loader can pick up a revision only after the client installs it. [Claude Code test notes](https://github.com/kazooie64/tiny-factory/issues/17#issuecomment-7471474033)
+In the Windows Claude Code probe, desktop-started sessions skipped the CLI updater. The loader can pick up a revision only after the client installs it. [Claude Code test notes](https://github.com/kazooie64/tiny-factory/issues/17#issuecomment-7471474033)
+
+The Claude selector also recognizes the claude.ai copy that Claude Desktop syncs to Claude Code as `tiny-factory@synced`. It tries an enabled project or local marketplace install first, then an enabled user marketplace install, then the synced copy. It reads the current install path each time so a Desktop update can replace the old directory. [Desktop install finding](https://github.com/kazooie64/tiny-factory/issues/17#issuecomment-7477475247)
 
 A Windows Codex app-server probe used the packaged loader, delayed the marketplace download, and checked the same conversation before and after pickup. Afterward, the native worker's first request carried the new brief. The model endpoint was a local stand-in, so the probe checked which brief Codex sent.
 
