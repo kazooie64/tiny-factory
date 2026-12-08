@@ -2,7 +2,19 @@
 
 The repository is a Git marketplace with one plugin. The marketplace entry packages the root so the Codex skill, calculator, forecast fixtures, curator guide and tracker ship together. A checkout and a marketplace install use the same skill source in `.agents/skills/tiny-factory/`. The marketplace follows the configured Git branch. A merged skill or helper change needs no separate release or version bump. The CLI may display the installed package version as `local`.
 
-## What the update test exercised
+## Refreshing an open conversation
+
+The installed skill is a stable entry point. On each factory turn it resolves its installed package and reads the current workflow. Codex uses the installed skill path from its own picker. The Claude selector looks for an active project or local marketplace install, then a user marketplace install, then the plugin root above Claude's loaded skill base directory. The Python loader makes a content-addressed local snapshot under `~/.tiny-factory/skill-bundles/` or a private temporary directory if the home cache is read-only. It retries when files change during a read. The lead uses the snapshot's instructions, helper paths and role briefs for that turn and passes the briefs at dispatch. Claude Code's curator agent keeps its read-only tool list.
+
+The first upgrade from the old full-text skill requires reselecting it once in an existing conversation. The stable entry point can then resolve subsequent installed revisions. It follows the installed package, so while the client's background download is still pending the last installed bundle is eligible. An explicit refresh before a CLI launch can close that window. Compacted-conversation pickup is still pending verification. [Windows experiments and tradeoffs](https://github.com/kazooie64/tiny-factory/issues/17)
+
+In the Windows Claude Code probe, desktop-started sessions skipped the CLI updater. The loader can pick up a revision only after the client installs it. [Claude Code test notes](https://github.com/kazooie64/tiny-factory/issues/17#issuecomment-7471474033)
+
+Claude Desktop can pass its managed package directly to a Code session. The CLI may list a stale `tiny-factory@synced` copy instead. The selector uses the loaded skill's base directory for a Desktop fallback. The Windows Desktop probe used that package and picked up the updated instructions, helper and live worker brief in an open conversation. Its install path stayed the same. Updates arrived on roughly hourly full syncs. [Desktop probe and correction](https://github.com/kazooie64/tiny-factory/issues/17#issuecomment-7508459410)
+
+A Windows Codex app-server probe used the packaged loader, delayed the marketplace download, and checked the same conversation before and after pickup. Afterward, the native worker's first request carried the new brief. The model endpoint was a local stand-in, so the probe checked which brief Codex sent.
+
+## What the original marketplace update test exercised
 
 On Windows with Codex CLI 0.172.0, the test registered an isolated Git marketplace served over loopback and installed the plugin into an empty `CODEX_HOME`. The working project was an unrelated empty directory. Both revisions had distinguishable skill instructions and an executable Python helper. A local test endpoint captured the skill text Codex sent for each turn, so the check used no model credits.
 
