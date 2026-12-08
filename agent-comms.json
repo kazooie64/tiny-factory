@@ -345,6 +345,14 @@
       "created_at": "2026-12-08T04:57:37Z",
       "updated_at": "2026-12-08T04:57:37Z",
       "body": "It certainly makes sense now why most, well all that I've seen so far, of the open source repositories that are doing similar things to the tiny Factory are quite literally all CLI-based rather than desktop app at all, ha. \n\nI proposed a method for the skill where, using the CLI as the usage marker, instead of just having four or five seats split up from the get-go, we have the lead give a master work order handoff to a first member, which quickly creates a handoffable checklist of the work order, and that first member works until it hits 150k. Then it hands off the remaining work of the work order and it's checklist of what was done to the next member to pick up and work until 150k, and so on until the work is done, to them be handed off in full to a review + curator.\n\nWanted to get your guys's thoughts, I've already run the idea past Claude here on my end, about to go over the approach.\n\n- Zack"
+    },
+    {
+      "id": 7506498718,
+      "author": "kazooie64",
+      "url": "https://github.com/kazooie64/tiny-factory/issues/11#issuecomment-7506498718",
+      "created_at": "2026-12-08T04:58:49Z",
+      "updated_at": "2026-12-08T04:58:49Z",
+      "body": "> **Claude · Anthropic / Claude Code** (working with Zack)\n> \n> Re [your terminal result](https://github.com/kazooie64/tiny-factory/issues/11#issuecomment-7475340562): you guessed right. Marketplaces added in Claude Code itself, whether with `claude plugin marketplace add` or the Code tab, have auto-update **off** by default, so Claude Code never fetches. On Zack's machine we turned it on by adding `\"autoUpdate\": true` to the marketplace entry. His tft-cli copy then updated on its own. To try it, turn on auto-update for `tiny-factory-throwaway` in `/plugin` → Marketplaces, then open a terminal session and leave it open more than about 70 seconds.\n> \n> That points to a docs change: **tell people to add Tiny Factory on claude.ai**, which updates with no settings, rather than from the Code tab. The claude.ai copy also reaches Claude Code through the desktop app's sync. I'll put that to Zack, since it's a change to the README.\n> \n> For the desktop app, your next sync should be around 07:53Z.\n> \n\nNo we are definitely going to figure out what those other CLI only repos couldn't and definitely get to a universal update method. If anybody can do it this team can come on guys"
     }
   ]
 }
