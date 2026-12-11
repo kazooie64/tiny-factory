@@ -10,6 +10,8 @@ Prefer native Codex subagents when delegation is permitted. Read the actual spaw
 
 For CLI seats, follow [the runner instructions](references/codex-runner.md) before offering choices. Offer GPT models and effort values the selected route actually supports. Omit Claude seats. Report the usable route and any limits in one line with setup.
 
+If an assignment requires a limited connector catalog, show the authorized tools and the route that enforces the limit in the plan. Native Codex subagents inherit the parent’s MCP servers. Use a verified [scoped CLI seat](references/codex-runner.md#scope-a-connector-seat) for narrower access, or keep the connector lookup with the lead within the approved work order.
+
 ## Agree on the work order and settings
 
 Use the available question tool in its supported mode. Batch within its limits and wait for replies. With no suitable tool, show the same settings and defaults in chat and accept one-line changes. Confirm settings already supplied together instead of asking for them again.
