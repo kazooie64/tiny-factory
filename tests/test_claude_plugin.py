@@ -203,6 +203,55 @@ class ClaudeInstallSelectorTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("No enabled Tiny Factory marketplace install", result.stderr)
 
+    def make_synced_bucket(self, directory, generation=None, manifest=None):
+        bucket = Path(directory).resolve() / "plugins/synced/org_account"
+        bucket.mkdir(parents=True)
+        if manifest is None:
+            entry = {"pluginId": "plugin_probe", "name": "tiny-factory"}
+            if generation is not None:
+                entry["generation"] = generation
+            manifest = json.dumps({"plugins": [{"name": "other", "generation": 2}, entry]})
+        (bucket / "manifest.json").write_text(manifest, encoding="utf-8")
+        return bucket
+
+    def test_synced_base_follows_the_manifest_generation(self):
+        stale = self.record("synced", "tiny-factory~g1")
+        for layout in (".claude/skills/tiny-factory", "skills/tiny-factory"):
+            for loaded, generation, current in (
+                ("tiny-factory", 2, "tiny-factory~g2"),
+                ("tiny-factory~g2", None, "tiny-factory"),
+                ("tiny-factory~g2", 1, "tiny-factory"),
+                ("tiny-factory~g2", 3, "tiny-factory~g3"),
+                ("tiny-factory~g2", 2, "tiny-factory~g2"),
+            ):
+                with self.subTest(layout=layout, loaded=loaded, generation=generation):
+                    with tempfile.TemporaryDirectory() as directory:
+                        bucket = self.make_synced_bucket(directory, generation)
+                        base = self.make_loaded_skill(bucket / loaded, layout)
+                        if current != loaded:
+                            self.make_loaded_skill(bucket / current, layout)
+                        self.assert_selected([stale], bucket / current, base)
+
+    def test_synced_base_resolves_after_its_folder_is_removed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bucket = self.make_synced_bucket(directory, 2)
+            self.make_loaded_skill(bucket / "tiny-factory~g2")
+            removed = bucket / "tiny-factory/.claude/skills/tiny-factory"
+            self.assert_selected([], bucket / "tiny-factory~g2", removed)
+
+    def test_synced_base_is_kept_when_the_manifest_has_no_usable_generation(self):
+        for manifest in (
+            "not json",
+            json.dumps({"plugins": [{"name": "other"}]}),
+            json.dumps({"plugins": [{"name": "tiny-factory", "generation": "2"}]}),
+            json.dumps({"plugins": [{"name": "tiny-factory", "generation": 3}]}),
+        ):
+            with self.subTest(manifest=manifest):
+                with tempfile.TemporaryDirectory() as directory:
+                    bucket = self.make_synced_bucket(directory, manifest=manifest)
+                    base = self.make_loaded_skill(bucket / "tiny-factory~g2")
+                    self.assert_selected([], bucket / "tiny-factory~g2", base)
+
     def test_loaded_base_from_another_plugin_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             package = Path(directory).resolve() / "other"
