@@ -89,6 +89,7 @@ class ClaudePluginTests(unittest.TestCase):
             with self.subTest(agent=name):
                 self.assertIn(f"`{name}`", text)
                 self.assertIn(f"`tiny-factory:{name}`", text)
+        self.assertIn("older agent list", text)
 
     def test_readme_install_commands_match_the_manifests(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
