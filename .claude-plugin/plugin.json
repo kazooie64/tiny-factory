@@ -11,6 +11,8 @@
   "agents": [
     "./.claude/agents/factory-curator.md",
     "./.claude/agents/factory-lead.md",
-    "./.claude/agents/factory-member.md"
+    "./.claude/agents/factory-member.md",
+    "./.claude/agents/factory-member-full.md",
+    "./.claude/agents/factory-member-web.md"
   ]
 }
