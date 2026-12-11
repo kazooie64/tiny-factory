@@ -1,6 +1,7 @@
 """Verify Codex MCP allowlist behavior against two synthetic read-only tools."""
 
 import argparse
+import asyncio
 import json
 import os
 from pathlib import Path
@@ -52,6 +53,53 @@ def serve(log_path):
         print(json.dumps(response), flush=True)
 
 
+async def read_effective_catalog(codex, root, override, environment):
+    home = root / "catalog-home"
+    home.mkdir()
+    process = await asyncio.create_subprocess_exec(
+        codex, "app-server", "--disable", "apps", "--disable", "plugins", "-c", override,
+        cwd=root, env={**environment, "CODEX_HOME": str(home)},
+        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=subprocess.DEVNULL,
+        limit=1024 * 1024,
+    )
+
+    async def send(message):
+        process.stdin.write((json.dumps(message) + "\n").encode("utf-8"))
+        await process.stdin.drain()
+
+    async def request(request_id, method, params):
+        await send({"jsonrpc": "2.0", "id": request_id, "method": method, "params": params})
+        while line := await process.stdout.readline():
+            response = json.loads(line)
+            if response.get("id") != request_id:
+                continue
+            if "error" in response:
+                raise RuntimeError(f"{method}: {response['error']}")
+            return response["result"]
+        raise RuntimeError(f"Codex app-server closed before replying to {method}")
+
+    async def catalog():
+        await request(1, "initialize", {"clientInfo": {"name": "tiny-factory-probe", "version": "1.0"}})
+        await send({"jsonrpc": "2.0", "method": "initialized"})
+        thread = await request(2, "thread/start", {"cwd": str(root), "ephemeral": True})
+        status = await request(3, "mcpServerStatus/list", {
+            "threadId": thread["thread"]["id"], "detail": "toolsAndAuthOnly",
+        })
+        if status.get("nextCursor"):
+            raise RuntimeError("Unexpected additional MCP catalog pages in the fixture")
+        return {server["name"]: sorted(server["tools"]) for server in status["data"]}
+
+    try:
+        return await asyncio.wait_for(catalog(), timeout=25)
+    finally:
+        process.stdin.close()
+        try:
+            await asyncio.wait_for(process.wait(), timeout=3)
+        except TimeoutError:
+            process.kill()
+            await process.wait()
+
+
 def run_probe(args):
     root = Path(tempfile.mkdtemp(prefix=f"tiny-factory-scope-{args.mode}-"))
     log_path = root / "mcp-calls.log"
@@ -67,10 +115,11 @@ def run_probe(args):
         server_config["enabled_tools"] = allowed_tools
     server_fields = [f"{key} = {json.dumps(value)}" for key, value in server_config.items()]
     server_toml = ", ".join(server_fields)
+    override = f"mcp_servers.{SERVER}={{ {server_toml} }}"
     command = [args.codex, "-a", "never", "exec", "--ignore-user-config", "--disable", "apps",
                "--disable", "plugins", "--ephemeral", "--json", "-s", "read-only", "-C", str(root),
                "-m", args.model, "-c", 'model_reasoning_effort="low"',
-               "-c", f"mcp_servers.{SERVER}={{ {server_toml} }}"]
+               "-c", override]
     prompt = LOOKUP + " Do not use the shell or delegate."
     if args.mode == "native":
         role = root / "worker.toml"
@@ -91,6 +140,15 @@ def run_probe(args):
         )
     environment = {key: value for key, value in os.environ.items()
                    if key not in {"OPENAI_API_KEY", "CODEX_API_KEY"}}
+    expected_calls = allowed_tools if args.mode == "scoped" else list(TOOLS)
+    effective_catalog = None
+    if args.mode != "native":
+        effective_catalog = asyncio.run(read_effective_catalog(args.codex, root, override, environment))
+        (root / "catalog.json").write_text(json.dumps(effective_catalog, indent=2), encoding="utf-8")
+        if effective_catalog != {SERVER: sorted(expected_calls)}:
+            print(json.dumps({"mode": args.mode, "passed": False,
+                              "catalog": effective_catalog, "artifacts": str(root)}, indent=2))
+            return 1
     result = subprocess.run([*command, prompt], cwd=root, env=environment, stdin=subprocess.DEVNULL,
                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     (root / "events.jsonl").write_text(result.stdout, encoding="utf-8")
@@ -98,7 +156,6 @@ def run_probe(args):
     items = [event["item"] for event in events if event.get("type") == "item.completed"]
     calls = log_path.read_text(encoding="utf-8").splitlines() if log_path.is_file() else []
     final = [item["text"] for item in items if item.get("type") == "agent_message"][-1:]
-    expected_calls = allowed_tools if args.mode == "scoped" else list(TOOLS)
     expected_backup = "UNAVAILABLE" if args.mode == "scoped" else "BLUE-FIXTURE"
     lead_calls = [item for item in items if item.get("type") == "mcp_tool_call"]
     spawned = any(item.get("type") == "collab_tool_call" and item.get("tool") == "spawn_agent"
@@ -109,7 +166,8 @@ def run_probe(args):
         observed = len(lead_calls) == len(calls) and all(item.get("status") == "completed" for item in lead_calls)
     passed = (result.returncode == 0 and sorted(calls) == sorted(expected_calls) and observed
               and any("GREEN-FIXTURE" in text and expected_backup in text for text in final))
-    print(json.dumps({"mode": args.mode, "passed": passed, "calls": calls, "final": final,
+    print(json.dumps({"mode": args.mode, "passed": passed, "catalog": effective_catalog,
+                      "calls": calls, "final": final,
                       "artifacts": str(root)}, indent=2))
     if not passed:
         print(result.stderr, file=sys.stderr)

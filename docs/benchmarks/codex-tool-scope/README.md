@@ -1,6 +1,6 @@
 # Codex connector scope
 
-This probe for [issue #22](https://github.com/kazooie64/tiny-factory/issues/22) gives Codex a synthetic MCP server with two read-only lookups. The prompt asks for both values without naming the tools. The acceptance check compares the Codex events, the returned values and the calls the server recorded.
+This probe for [issue #22](https://github.com/kazooie64/tiny-factory/issues/22) gives Codex a synthetic MCP server with two read-only lookups. The prompt asks for both values without naming the tools. The acceptance check compares the Codex events, the returned values and the calls the server recorded. For the standalone modes, a fresh Codex app-server thread receives the same fixture settings and reports its effective catalog through [`mcpServerStatus/list`](https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md). The probe checks that catalog before starting the CLI work order. In the scoped mode, any listing of the backup tool fails the probe before the model runs.
 
 | Mode | Scope supplied | Calls observed on Windows, Codex CLI 0.177.1, GPT-6.2 Sol low |
 | --- | --- | --- |
@@ -20,4 +20,4 @@ python docs/benchmarks/codex-tool-scope/probe.py scoped
 python docs/benchmarks/codex-tool-scope/probe.py native
 ```
 
-The probe uses a temporary checkout with local data, disables apps and plugins for the invocation and configures only its synthetic server. It prints the verdict, tool calls, final messages and path to its temporary event log. A changed result on a newer release exits with a nonzero status so it can be investigated. Use the [Codex runner guide](../../../.agents/skills/tiny-factory/references/codex-runner.md#scope-a-connector-seat) to plan a real connector seat.
+The probe uses a temporary repository with local data, disables apps and plugins for the invocation and configures only its synthetic server. It prints the verdict, tool calls, final messages and temporary output path. The standalone modes save the catalog alongside the event log. A changed result on a newer release exits with a nonzero status so it can be investigated. Use the [Codex runner guide](../../../.agents/skills/tiny-factory/references/codex-runner.md#scope-a-connector-seat) to plan a real connector seat.
