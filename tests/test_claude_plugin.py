@@ -67,6 +67,29 @@ class ClaudePluginTests(unittest.TestCase):
         self.assertIsNotNone(tools)
         self.assertEqual({t.strip() for t in tools.group(1).split(",")}, {"Read", "Grep", "Glob"})
 
+    def test_member_profiles_have_the_intended_tools(self):
+        expected = {
+            "factory-member": {"Read", "Grep", "Glob", "Edit", "Write", "Bash", "PowerShell"},
+            "factory-member-web": {"Read", "Grep", "Glob", "WebFetch", "WebSearch"},
+            "factory-member-full": None,
+        }
+        for name, tools in expected.items():
+            text = (ROOT / ".claude" / "agents" / f"{name}.md").read_text(encoding="utf-8")
+            front = text.split("---")[1]
+            line = re.search(r"^tools: (.+)$", front, re.M)
+            with self.subTest(agent=name):
+                if tools is None:
+                    self.assertIsNone(line)
+                else:
+                    self.assertEqual({t.strip() for t in line.group(1).split(",")}, tools)
+
+    def test_skill_dispatches_member_profiles_by_both_names(self):
+        text = (ROOT / ".claude" / "skills" / "tiny-factory" / "instructions.md").read_text(encoding="utf-8")
+        for name in ("factory-member", "factory-member-web", "factory-member-full"):
+            with self.subTest(agent=name):
+                self.assertIn(f"`{name}`", text)
+                self.assertIn(f"`tiny-factory:{name}`", text)
+
     def test_readme_install_commands_match_the_manifests(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         market, plugin = load("marketplace.json")["name"], load("plugin.json")["name"]
