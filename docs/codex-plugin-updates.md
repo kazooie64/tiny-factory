@@ -12,6 +12,8 @@ In the Windows Claude Code probe, desktop-started sessions skipped the CLI updat
 
 Claude Desktop can pass its managed package directly to a Code session. The CLI may list a stale `tiny-factory@synced` copy instead. The selector uses the loaded skill's base directory for a Desktop fallback. The Windows Desktop probe used that package and picked up the updated instructions, helper and live worker brief in an open conversation. Its install path stayed the same. Updates arrived on roughly hourly full syncs. [Desktop probe and correction](https://github.com/kazooie64/tiny-factory/issues/17#issuecomment-7508459410)
 
+The CLI also syncs claude.ai plugins on its own, into `~/.claude/plugins/synced/`. Each update lands in a new folder beside the one an open chat is using: `name`, then `name~g2`, `name~g3` and so on. The bucket's `manifest.json` records the current generation. When the loaded base is under `plugins/synced/`, the selector reads that manifest and uses the current folder, so an open chat picks up the new instructions, helper and briefs. Chats opened before this selector change keep their original stub and need one fresh start.
+
 A Windows Codex app-server probe used the packaged loader, delayed the marketplace download, and checked the same conversation before and after pickup. Afterward, the native worker's first request carried the new brief. The model endpoint was a local stand-in, so the probe checked which brief Codex sent.
 
 ## What the original marketplace update test exercised
