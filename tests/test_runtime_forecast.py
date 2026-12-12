@@ -13,9 +13,9 @@ SCRIPT = ROOT / ".agents/skills/tiny-factory/scripts/estimate.py"
 SAMPLE = ROOT / "tests/fixtures/native-forecast"
 
 
-def estimate(*args):
+def estimate(*args, lead="6.2-astra:high"):
     return subprocess.run(
-        [sys.executable, str(SCRIPT), "--lead", "6.2-astra:high",
+        [sys.executable, str(SCRIPT), "--lead", lead,
          "--members", *(["6.1-terra:medium"] * 3), *args],
         capture_output=True, text=True, check=False,
     )
@@ -26,6 +26,15 @@ def history(sample=SAMPLE):
 
 
 class NativeForecastTests(unittest.TestCase):
+    def test_astra_6_3_uses_short_and_long_context_rates(self):
+        for reading, expected_cost in ((60, 2.64), (90, 6.78)):
+            with self.subTest(reading=reading):
+                result = estimate("--reading", str(reading), lead="6.3-astra:high")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                data = json.loads(result.stdout)
+                self.assertEqual(data["solo"]["usd"], expected_cost)
+                self.assertEqual(data["factory_lead"]["usd"], 0.732)
+
     def test_worksheet_and_multi_request_forecast(self):
         basic = estimate()
         self.assertEqual(basic.returncode, 0, basic.stderr)
