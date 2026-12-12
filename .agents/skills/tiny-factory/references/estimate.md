@@ -20,10 +20,10 @@ To model different request counts, append `--steps 3 1 1 1` (lead first, then on
 
 ## Single-request worksheet
 
-Run `scripts/estimate.py` relative to the skill directory using Python 3. Map each confirmed seat to its worksheet price label. Labels are calculator inputs only. An unpriced model can use `unknown:high` (or its selected effort) to get token figures and null costs. The example assumes a GPT-6.2 Astra lead at High.
+Run `scripts/estimate.py` relative to the skill directory using Python 3. Map each confirmed seat to its worksheet price label. Labels are calculator inputs only. An unpriced model can use `unknown:high` (or its selected effort) to get token figures and null costs. The example assumes a GPT-6.3 Astra lead at High.
 
 ```text
-python scripts/estimate.py --reading 60 --lead 6.2-astra:high --members 6-luna:low 6.2-sol:medium 6.2-sol:high
+python scripts/estimate.py --reading 60 --lead 6.3-astra:high --members 6-luna:low 6.2-sol:medium 6.2-sol:high
 ```
 
 | Estimated usage | Lead alone | Factory, one run per seat |
@@ -44,7 +44,7 @@ All token quantities below are thousands. Let n be the number of members and R t
 | Lead re-prompt | 3 | 1.5 times lead factor |
 | Member, per run | 1.1R | 0.1R times member factor |
 
-Cost in USD is (input in thousands times input rate + output in thousands times output rate) / 1000. The calculator embeds the user's November 23, 2026 worksheet prices per million tokens. Its GPT long-context rule doubles input and multiplies output by 1.5 when **that request's input exceeds 272k**. If rates are over a month old or the user will rely on the dollar figure, verify model-specific rates, tiers and thresholds against current [OpenAI API pricing](https://openai.com/api/pricing/) before quoting. Apply verified replacements to the individual request rows and recompute totals and retry increments. If verification fails, present token estimates and leave current prices unknown. Label worksheet estimates with their date. Subscription usage and actual invoices can differ from uncached standard API pricing.
+Cost in USD is (input in thousands times input rate + output in thousands times output rate) / 1000. The calculator uses the November 23, 2026 worksheet, with [GPT-6.3 Astra Standard rates](https://developers.openai.com/api/docs/models/gpt-6.3-astra) verified December 11, 2026. GPT-6.3 Astra is $8 input and $40 output per million tokens. When a request exceeds 272,000 input tokens, use $16 input and $60 output for the entire request. The worksheet applies the same 2× input and 1.5× output rule to its other GPT labels. If rates are over a month old or the user will rely on the dollar figure, verify model-specific rates, tiers and thresholds against the current [OpenAI API pricing](https://developers.openai.com/api/docs/pricing) before quoting. Apply verified replacements to the individual request rows and recompute totals and retry increments. If verification fails, present token estimates and leave current prices unknown. Label worksheet estimates with their date. Subscription usage and actual invoices can differ from uncached Standard API pricing.
 
 Check the active model's request limits when known. Flag solo as theoretical if it exceeds them or the worksheet's 922k input or 128k output guide. Multiple requests change overhead and potentially the applicable rate.
 

@@ -14,8 +14,9 @@ EFFORT = {name: D(value) for name, value in (
     ("low", "0.5"), ("medium", "0.75"), ("high", "1"),
     ("xhigh", "1.5"), ("max", "2.5"),
 )}
-# Pricing labels from the user's 2026-11-23 worksheet, not runner IDs.
+# Worksheet price labels. GPT-6.3 Astra uses the Standard rates verified on 2026-12-11.
 RATES = {
+    "6.3-astra": (8, 40),
     "6.2-astra": (8, 40), "6.2-sol": (2, 10),
     "6.1-terra": (1, 5), "6.1-sol": (2, 10),
     "6-luna": (D("0.10"), D("0.50")), "6-astra": (10, 50),
@@ -65,7 +66,7 @@ def estimate(reading, lead, members):
     seats = [request(model, D("1.1") * reading, D("0.1") * reading * level)
              for model, level in members]
     return {
-        "price_source": "User worksheet 2026-11-23, uncached standard API estimate",
+        "price_source": "Uncached Standard API estimate (worksheet 2026-11-23, GPT-6.3 Astra verified 2026-12-11)",
         "solo": solo, "factory": total([coordination, *seats]),
         "solo_exceeds_worksheet_single_request_limit":
             solo["input_k"] > 922 or solo["output_k"] > 128,

@@ -53,7 +53,7 @@ a:visited { color: #c2abdf; }
 <div class="totals"><div class="metric"><small>Lead working alone</small><strong id="c1"></strong><small id="solo-usage"></small><small id="solo-limit"></small></div><div class="metric"><small>Factory</small><strong id="c2"></strong></div></div>
 <p id="sum"></p><div class="actions"><button id="bc">Cost</button><button id="bt">Tokens</button></div>
 <div class="chart"><span>Alone</span><div id="b1"></div><span>Factory</span><div id="b2"></div></div>
-<small style="display:block;margin-top:12px">Standard API rates in USD per token, checked November 23, 2026. Input is uncached. Effort scales estimated output. Each worker run is priced separately. <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener">OpenAI rates</a> · <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Anthropic rates</a></small></section>
+<small style="display:block;margin-top:12px">Standard API rates in USD per token. GPT-6.3 Astra rates checked December 11, 2026. Other rates checked November 23, 2026. Input is uncached. Effort scales estimated output. Each worker run is priced separately. <a href="https://developers.openai.com/api/docs/models/gpt-6.3-astra" target="_blank" rel="noopener">Astra 6.3 rates</a> · <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener">OpenAI rates</a> · <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Anthropic rates</a></small></section>
 <div id="lg" role="log" aria-live="polite"></div>
 </main><script>
 const M = {
@@ -61,6 +61,7 @@ const M = {
   'opus': ['Claude Opus 5.5', 4, 20],
   'sonnet': ['Claude Sonnet 5.5', 2, 10],
   'haiku': ['Claude Haiku 5.5', 0.1, 0.5],
+  'gpt-6.3-astra': ['GPT-6.3 Astra', 8, 40],
   'gpt-6.2-astra': ['GPT-6.2 Astra', 8, 40],
   'gpt-6.2-sol': ['GPT-6.2 Sol', 2, 10],
   'gpt-6.1-terra': ['GPT-6.1 Terra', 1, 5],
