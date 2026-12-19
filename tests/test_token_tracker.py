@@ -113,6 +113,17 @@ class TokenTrackerTests(unittest.TestCase):
             self.assertIsNone(partial["actual_tokens"])
             self.assertEqual(partial["observed_tokens"], 150)
 
+    def test_snapshot_export_rejects_an_inconsistent_run(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "private.csv"
+            tracker.write_csv(source, [{
+                "lead_model_family": "gpt", "lead_model": "gpt-6.2-astra", "lead_effort": "high",
+                "measurement_status": "complete", "member_count": "3",
+                "actual_tokens": "500", "observed_tokens": "100",
+            }], tracker.RUN_FIELDS)
+            with self.assertRaisesRegex(ValueError, "line 2.*matching actual and observed"):
+                list(tracker.factory_run_rows(source))
+
     def test_finish_reports_a_stale_lock_and_replaces_a_leftover_temp_file(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, clear=True):
             root = Path(directory)

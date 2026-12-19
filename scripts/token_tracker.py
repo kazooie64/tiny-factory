@@ -239,6 +239,9 @@ def factory_run_rows(source):
                 "lead_model_family": family, "lead_model": model,
                 "lead_effort": effort, "measurement_status": status, **counts,
             }
+            # Hold exported rows to the same rules as finished runs and issue reports, so one
+            # invalid complete or partial row stops the export instead of reaching the snapshot.
+            # The ledger has no runtime column; "codex" only satisfies the validator's field set.
             try:
                 validate_factory_report({"runtime": "codex", **run})
             except ValueError as error:

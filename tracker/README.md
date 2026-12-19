@@ -67,6 +67,8 @@ python scripts/token_tracker.py export-runs /path/to/runs.csv build/factory-runs
 
 The export includes lead family, model and effort, measurement status, team size, the reading estimate per member, estimated and measured token counts, and retries. It omits work orders, notes, timestamps, run and session IDs, and charges.
 
+The export checks every complete and partial row with the same rules as `log_factory_run.py finish`. It stops at the first row that fails and names its line. A failing row might be older or hand-edited, for example with a blank team size or observed total. Correct that row in the ledger, or mark it `unavailable`, then export again.
+
 ## Maintain the intake
 
 Review the issue, then run **Stage token usage report** from Actions on `main` with its issue number. The workflow validates the report and opens a bot PR with its own CSV and the refreshed master. Review both and approve the PR before merging. Request and turn reports live in `tracker/submissions/`. Factory-run reports live in `tracker/factory-submissions/`, which the workflow creates on first use.
