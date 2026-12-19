@@ -30,7 +30,8 @@ def measured_turns(root, thread, selected=None, native_parent=None):
             if category == "session_meta" and native_parent:
                 source = p.get("source")
                 spawn = source.get("subagent", {}) if isinstance(source, dict) else {}
-                if not isinstance(spawn, dict) or spawn.get("thread_spawn", {}).get("parent_thread_id") != native_parent:
+                spawn_info = spawn.get("thread_spawn") if isinstance(spawn, dict) else None
+                if not isinstance(spawn_info, dict) or spawn_info.get("parent_thread_id") != native_parent:
                     return []
                 parent_verified = True
             if category == "turn_context" and active:

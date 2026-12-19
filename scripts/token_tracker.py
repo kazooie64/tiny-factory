@@ -235,10 +235,15 @@ def factory_run_rows(source):
                 raise ValueError(f"Complete run at line {reader.line_num} is missing actual tokens.")
             if status == "partial":
                 counts["actual_tokens"] = None
-            yield {
+            run = {
                 "lead_model_family": family, "lead_model": model,
                 "lead_effort": effort, "measurement_status": status, **counts,
             }
+            try:
+                validate_factory_report({"runtime": "codex", **run})
+            except ValueError as error:
+                raise ValueError(f"Invalid factory run at line {reader.line_num}: {error}") from None
+            yield run
 
 
 def master_factory_row(row, source):
