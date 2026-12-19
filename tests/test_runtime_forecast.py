@@ -72,3 +72,17 @@ class NativeForecastTests(unittest.TestCase):
             result = estimate(*history(sample))
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("no completed, measured orders", result.stderr)
+
+    def test_child_with_null_thread_spawn_is_excluded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sample = Path(tmp) / "sample"
+            shutil.copytree(SAMPLE, sample)
+            child, = (sample / "sessions").rglob("*000000000002.jsonl")
+            meta, *rest = child.read_text(encoding="utf-8").splitlines(keepends=True)
+            event = json.loads(meta)
+            event["payload"]["source"]["subagent"]["thread_spawn"] = None
+            child.write_text(json.dumps(event) + "\n" + "".join(rest), encoding="utf-8")
+            result = estimate(*history(sample))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertIn("no completed, measured orders", result.stderr)
