@@ -91,6 +91,23 @@ class ClaudePluginTests(unittest.TestCase):
                 self.assertIn(f"`tiny-factory:{name}`", text)
         self.assertIn("older agent list", text)
 
+    def test_shipped_files_name_no_account_specific_connector(self):
+        files = sorted((ROOT / ".claude" / "agents").glob("*.md"))
+        files += sorted((ROOT / ".claude" / "skills" / "tiny-factory").glob("*.md"))
+        for file in files:
+            with self.subTest(file=file.name):
+                self.assertNotRegex(file.read_text(encoding="utf-8"), r"mcp__[0-9a-fA-F]{8}-")
+
+    def test_connector_member_template_is_read_only_and_scoped(self):
+        text = (ROOT / ".claude" / "skills" / "tiny-factory" / "instructions.md").read_text(encoding="utf-8")
+        template = re.search(r"```markdown\n---\n(name: factory-member-<connector>\n.+?)---", text, re.S)
+        self.assertIsNotNone(template)
+        tools = re.search(r"^tools: (.+)$", template.group(1), re.M)
+        self.assertEqual({t.strip() for t in tools.group(1).split(",")},
+                         {"Read", "Grep", "Glob", "ToolSearch", "mcp__<server>__<tool>"})
+        self.assertIn("(#set-up-a-connector-member)", text)
+        self.assertIn("## Set up a connector member\n", text)
+
     def test_readme_install_commands_match_the_manifests(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         market, plugin = load("marketplace.json")["name"], load("plugin.json")["name"]
