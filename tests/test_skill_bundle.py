@@ -16,6 +16,49 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class SkillBundleTests(unittest.TestCase):
+    def test_personal_copy_warning_does_not_replace_installed_bundle(self):
+        cases = [
+            ("codex", ".codex", {}, "$tiny-factory:tiny-factory"),
+            ("codex", ".agents", {}, "$tiny-factory:tiny-factory"),
+            ("codex", "custom", {"CODEX_HOME": "custom"}, "$tiny-factory:tiny-factory"),
+            ("claude", ".claude", {}, "/tiny-factory:tiny-factory"),
+            ("claude", "custom", {"CLAUDE_CONFIG_DIR": "custom"}, "/tiny-factory:tiny-factory"),
+        ]
+        for runtime, folder, config, command in cases:
+            with self.subTest(runtime=runtime, folder=folder), tempfile.TemporaryDirectory() as tmp:
+                home = Path(tmp).resolve()
+                package = home / "plugin"
+                self.copy_install(package, runtime)
+                personal = home / folder / "skills/tiny-factory/SKILL.md"
+                personal.parent.mkdir(parents=True)
+                personal.write_text("custom")
+                env = {k: str(home / v) for k, v in config.items()}
+                args = ["loader", "--runtime", runtime, "--package", str(package)]
+                with (
+                    patch.dict(loader.os.environ, env, clear=True),
+                    patch.object(Path, "home", return_value=home),
+                    patch("sys.argv", args),
+                    patch("sys.stdout", new_callable=io.StringIO) as out,
+                ):
+                    self.assertEqual(loader.main(), 0)
+                    result = json.loads(out.getvalue())
+                    self.assertIn(command, result["onboarding_warning"])
+                    self.assertNotIn(str(home), result["onboarding_warning"])
+                    current = package / loader.SKILLS[runtime] / "instructions.md"
+                    self.assertEqual(Path(result["instructions"]).read_bytes(), current.read_bytes())
+                    self.assertEqual(personal.read_text(), "custom")
+                    personal.rename(home / "archived.md")
+                    self.assertIsNone(loader.personal_copy_warning(package, runtime))
+
+    def test_checkout_is_not_its_own_duplicate(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(loader.os.environ, {}, clear=True):
+            home = Path(tmp)
+            with patch.object(Path, "home", return_value=home):
+                for runtime, skill in loader.SKILLS.items():
+                    (home / skill).mkdir(parents=True)
+                    (home / skill / "SKILL.md").touch()
+                    self.assertIsNone(loader.personal_copy_warning(home, runtime))
+
     def copy_install(self, destination, runtime):
         for path in map(Path, loader.SUPPORT):
             target = destination / path

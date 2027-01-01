@@ -51,7 +51,7 @@ Tiny Factory rereads the installed workflow on each factory turn once the update
 
 For copies installed through claude.ai and synced to Claude Desktop, the Desktop app checks for plugin updates on a full sync. In the Windows probe that happened roughly hourly. [Update test and compatibility notes](docs/codex-plugin-updates.md)
 
-If you copied the skill into `~/.claude/skills/` or uploaded it to claude.ai earlier, remove that copy so the plugin is the only Tiny Factory skill Claude finds.
+The marketplace loader checks for a separate personal skill under `~/.claude/skills/tiny-factory` (or your configured `CLAUDE_CONFIG_DIR`). If it warns you, keep using `/tiny-factory:tiny-factory`. Back up customizations before moving an unused personal copy outside skill directories. Check uploads to claude.ai separately.
 
 </details>
 
@@ -65,6 +65,8 @@ codex plugin add tiny-factory@tiny-factory
 ```
 
 Open Codex in any project and select `$tiny-factory:tiny-factory` in the skill picker. Codex checks the Git marketplace in the background at startup. Once it picks up a change on `main`, new conversations use the updated instructions and helpers automatically.
+
+**First use** — Ask `$tiny-factory:tiny-factory` for an estimate. Its loader warns if a separate personal `tiny-factory/SKILL.md` exists in `~/.codex/skills` (or `$CODEX_HOME/skills`) or `~/.agents/skills`. A personal copy can keep answering to `$tiny-factory` after the plugin updates. Compare local edits, back them up, and move any unused copy outside skill directories. Reopen the picker to verify. The check leaves files alone and skips project checkouts. A legacy copy cannot run this check itself.
 
 <details>
 <summary>An existing conversation or personal copy still shows the old skill</summary>

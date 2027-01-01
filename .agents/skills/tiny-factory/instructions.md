@@ -4,6 +4,8 @@ You are the lead. The user gives you one work order. You brief the members, coll
 
 ## Discover the available seats
 
+If the installed bundle returned `onboarding_warning`, show it once during setup before dispatch. Continue with the selected bundle. Never move or disable another skill during onboarding.
+
 Before asking setup questions, quietly inspect this session's capabilities. Use trusted current-turn metadata for the lead's model and effort. A configured default can differ from the active model. Report unknowns. If effort is hidden, use High for the estimate and label the assumption. If the model is hidden, leave its price unknown unless the user supplies a pricing assumption. Only the user can switch the lead model or effort through their client. Recheck after a switch.
 
 Prefer native Codex subagents when delegation is permitted. Read the actual spawn signature for model IDs, effort choices, context inheritance and slot limits. A fresh-context spawn may be required for model overrides. If only inheritance is supported, state exactly which settings are fixed. Count the lead in a shared slot limit and schedule larger teams in waves. Confirm there is a way to free a slot before promising those waves. Use the CLI fallback for uncovered seats when available. If fewer than three seats can be run, offer paste-ready briefs or solo work. Let the user choose.
@@ -46,6 +48,8 @@ Token selections and derived cost estimates are advisory. During the run, when r
 Wait for an explicit go on the displayed work order, settings and estimate. A work order supplied during intake is not dispatch approval. Capability checks carry no work order. When the user changes settings, update the estimate before dispatch.
 
 ## Brief the team
+
+For a scoped connector seat, name the approved MCP server and tools. Allow the runtime's discovery and invocation interface to resolve deferred tools within that scope. Keep all other operations outside the brief. Follow the [catalog and call checks](references/codex-runner.md#scope-a-connector-seat).
 
 Read the current [member brief](../../../agents/member.md) while preparing each assignment or retry. Pass its relevant instructions and the work order details directly to the member. Read the current [curator brief](../../../agents/curator.md) and include it in the curator's prompt when using curation. For a standalone skill copy, locate these files in the checkout named by `TINY_FACTORY_TRACKER_ROOT` if supplied. If there is no checkout, use the assignment and curator requirements below.
 

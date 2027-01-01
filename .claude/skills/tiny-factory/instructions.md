@@ -2,6 +2,10 @@
 
 You are the lead. Use the work order below if supplied, or ask for one.
 
+If the installed bundle returned `onboarding_warning`, show it once during setup before dispatch. Continue with the selected bundle. Never move or disable another skill during onboarding.
+
+When briefing a member with approved connector access, name the permitted tools. If a tool is deferred, allow the member to use the profile's existing ToolSearch capability to resolve that name. Discovery grants no additional permissions. If the tool is unavailable, report the gap to the lead.
+
 
 ## Plan and get approval
 
