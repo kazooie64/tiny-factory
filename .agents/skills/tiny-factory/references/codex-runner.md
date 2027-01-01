@@ -16,6 +16,12 @@ If the CLI rejects an effort, choose the nearest supported lower level, disclose
 
 ## Scope a connector seat
 
+Separate the MCP allowlist from the runtime interface that exposes it. A deferred server can appear without its tool names in the initial prompt. Let the member resolve the approved name through built-in discovery. On clients that provide `functions.exec` and `ALL_TOOLS`, limit their use to inspecting that catalog and invoking the named operation. Never use a shell, another connector or delegation to bypass a missing tool.
+
+Example brief: “Only `release.get_status` is approved. Resolve it through built-in discovery if needed. If the verified MCP catalog differs from the approval or the tool cannot be resolved, stop and report the discrepancy. Otherwise read the status once. Never call an excluded tool to test its absence on live data.”
+
+Check the effective MCP catalog before dispatch. Afterward, reconcile the server, tool, status and number of MCP calls with the brief and server logs when available. A discovery wrapper can produce a separate event for the same operation. Review that event separately for unexpected activity. An MCP allowlist alone cannot establish that shell or other built-in capabilities are disabled.
+
 Use a separate local `codex exec` session when a member needs fewer MCP tools than the lead. Native subagents inherit the parent’s MCP servers. [Codex subagent configuration](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 
 Start with the CLI invocation above in a fresh, isolated workspace. Confirm the installed CLI supports `--ignore-user-config`, `--disable apps` and `--disable plugins` and pass all three. Supply the user-approved MCP server explicitly through a per-invocation configuration override with `enabled_tools` set to the specific tools the assignment needs. Have the user provide or approve the server transport and tool identifiers. Use the connector’s approved credential and approval configuration. Keep secrets out of overrides, prompts and logs. Leave global settings and project trust unchanged. Check for managed or trusted project configuration that could add other servers. [Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)

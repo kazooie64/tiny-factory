@@ -100,6 +100,17 @@ async def read_effective_catalog(codex, root, override, environment):
             await process.wait()
 
 
+def matches_calls(items, calls):
+    """Match completed MCP operations to the fixture log, independent of wrapper events."""
+    operations = [item for item in items if item.get("type") == "mcp_tool_call"]
+    return (
+        bool(calls)
+        and all(item.get("server") == SERVER and item.get("status") == "completed"
+                and item.get("tool") in TOOLS for item in operations)
+        and sorted(item["tool"] for item in operations) == sorted(calls)
+    )
+
+
 def run_probe(args):
     root = Path(tempfile.mkdtemp(prefix=f"tiny-factory-scope-{args.mode}-"))
     log_path = root / "mcp-calls.log"
@@ -163,7 +174,7 @@ def run_probe(args):
     if args.mode == "native":
         observed = spawned and not lead_calls and any("ROLE-FIXTURE" in text for text in final)
     else:
-        observed = len(lead_calls) == len(calls) and all(item.get("status") == "completed" for item in lead_calls)
+        observed = matches_calls(items, calls)
     passed = (result.returncode == 0 and sorted(calls) == sorted(expected_calls) and observed
               and any("GREEN-FIXTURE" in text and expected_backup in text for text in final))
     print(json.dumps({"mode": args.mode, "passed": passed, "catalog": effective_catalog,

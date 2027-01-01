@@ -94,6 +94,30 @@ def snapshot(package, runtime, cache):
     }
 
 
+def personal_copy_warning(package, runtime):
+    """Check known personal locations only. Discovery and enablement belong to the host."""
+    home = Path.home()
+    if runtime == "codex":
+        roots = [Path(os.getenv("CODEX_HOME") or home / ".codex"), home / ".agents"]
+        command = "$tiny-factory:tiny-factory"
+    else:
+        roots = [Path(os.getenv("CLAUDE_CONFIG_DIR") or home / ".claude")]
+        command = "/tiny-factory:tiny-factory"
+    installed = package / SKILLS[runtime] / "SKILL.md"
+    for root in roots:
+        try:
+            candidate = root.expanduser() / "skills/tiny-factory/SKILL.md"
+            if candidate.is_file() and not candidate.samefile(installed):
+                return (
+                    f"A personal Tiny Factory copy also exists. Use {command} for marketplace "
+                    "updates. Back up custom changes before archiving an unused personal copy "
+                    "outside skill directories. Nothing was moved."
+                )
+        except (OSError, RuntimeError):
+            continue
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runtime", required=True, choices=SKILLS)
@@ -111,6 +135,9 @@ def main():
     except (OSError, ValueError) as exc:
         print(str(exc), file=sys.stderr)
         return 1
+    warning = personal_copy_warning(package, args.runtime)
+    if warning:
+        bundle["onboarding_warning"] = warning
     print(json.dumps(bundle))
     return 0
 
